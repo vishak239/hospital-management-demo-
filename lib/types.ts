@@ -57,6 +57,9 @@ export interface Patient {
   checkedInAt?: string;
   dischargePending?: boolean;
   dischargeRequestedAt?: string;
+  dischargedOn?: string;
+  dischargedFromRoom?: string;
+  settledAmount?: number;
 }
 
 export type MealWindow = "morning" | "afternoon" | "evening";
@@ -107,6 +110,7 @@ export interface Booking {
   time?: string;
   therapist: string;
   status: "scheduled" | "completed" | "cancelled";
+  completedAt?: string;
 }
 
 export interface DemoData {

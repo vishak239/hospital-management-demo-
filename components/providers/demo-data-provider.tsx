@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { CommandAction } from "@/lib/commands";
 import { applyCommandActions } from "@/lib/dispatch";
+import { buildBill } from "@/lib/billing";
 import { withSyncedRooms } from "@/lib/occupancy";
 import { createSeedData } from "@/lib/seed";
 import { slotForHour } from "@/lib/slots";
@@ -54,6 +55,7 @@ interface DemoDataContextValue {
   completeDischarge: (patientId: string) => void;
   scheduleBooking: (input: BookingInput) => { ok: boolean; error?: string };
   completeBooking: (bookingId: string) => void;
+  reopenBooking: (bookingId: string) => void;
   dispatchCommand: (
     actions: CommandAction[],
     today: string,
@@ -293,30 +295,42 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const completeDischarge = useCallback((patientId: string) => {
-    setData((current) =>
-      withSyncedRooms({
+    setData((current) => {
+      const patient = current.patients.find((candidate) => candidate.id === patientId);
+      if (!patient) return current;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const settledAmount = buildBill(current, patient, today).total;
+      const dischargedFromRoom = current.rooms.find(
+        (room) => room.id === patient.roomId,
+      )?.number;
+
+      return withSyncedRooms({
         ...current,
-        patients: current.patients.map((patient) =>
-          patient.id === patientId
+        patients: current.patients.map((candidate) =>
+          candidate.id === patientId
             ? {
-                ...patient,
+                ...candidate,
                 status: "discharged" as const,
                 roomId: null,
                 dischargePending: false,
                 dischargeRequestedAt: undefined,
+                dischargedOn: today,
+                dischargedFromRoom,
+                settledAmount,
               }
-            : patient,
+            : candidate,
         ),
         diets: current.diets.map((diet) =>
           diet.patientId === patientId ? { ...diet, status: "cancelled" as const } : diet,
         ),
         bookings: current.bookings.map((booking) =>
           booking.patientId === patientId && booking.status === "scheduled"
-            ? { ...booking, status: "cancelled" as const }
+            ? { ...booking, status: "cancelled" as const, completedAt: undefined }
             : booking,
         ),
-      }),
-    );
+      });
+    });
   }, []);
 
   const scheduleBooking = useCallback(
@@ -352,10 +366,24 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
   );
 
   const completeBooking = useCallback((bookingId: string) => {
+    const stamp = new Date().toISOString();
     setData((current) => ({
       ...current,
       bookings: current.bookings.map((booking) =>
-        booking.id === bookingId ? { ...booking, status: "completed" } : booking,
+        booking.id === bookingId && booking.status !== "cancelled"
+          ? { ...booking, status: "completed", completedAt: stamp }
+          : booking,
+      ),
+    }));
+  }, []);
+
+  const reopenBooking = useCallback((bookingId: string) => {
+    setData((current) => ({
+      ...current,
+      bookings: current.bookings.map((booking) =>
+        booking.id === bookingId && booking.status === "completed"
+          ? { ...booking, status: "scheduled", completedAt: undefined }
+          : booking,
       ),
     }));
   }, []);
@@ -399,6 +427,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       completeDischarge,
       scheduleBooking,
       completeBooking,
+      reopenBooking,
       dispatchCommand,
       resetDemoData,
     }),
@@ -420,6 +449,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       cancelDischarge,
       completeDischarge,
       completeBooking,
+      reopenBooking,
       dispatchCommand,
       resetDemoData,
     ],

@@ -1,5 +1,6 @@
 import { dayOfStay } from "./clinical";
 import type { DemoData, Patient } from "./types";
+import { inr } from "./utils";
 
 export const DIET_ITEM_CHARGE = 250;
 
@@ -23,34 +24,35 @@ export function buildBill(data: DemoData, patient: Patient, today: string): Bill
   if (room) {
     lines.push({
       label: `Room ${room.number} · ${room.name}`,
-      detail: `${stay.day} day${stay.day === 1 ? "" : "s"} × ₹${room.tariff.toLocaleString("en-IN")}`,
+      detail: `${stay.day} day${stay.day === 1 ? "" : "s"} × ${inr(room.tariff)}`,
       amount: room.tariff * stay.day,
     });
   }
 
-  const bookings = data.bookings.filter(
-    (booking) => booking.patientId === patient.id && booking.status !== "cancelled",
-  );
-  if (bookings.length > 0) {
-    const amount = bookings.reduce(
-      (sum, booking) =>
-        sum + (data.therapies.find((therapy) => therapy.id === booking.therapyId)?.price ?? 0),
-      0,
-    );
+  const sessions = new Map<string, number>();
+  for (const booking of data.bookings) {
+    if (booking.patientId !== patient.id || booking.status === "cancelled") continue;
+    sessions.set(booking.therapyId, (sessions.get(booking.therapyId) ?? 0) + 1);
+  }
+  for (const [therapyId, count] of sessions) {
+    const therapy = data.therapies.find((candidate) => candidate.id === therapyId);
+    if (!therapy) continue;
     lines.push({
-      label: "Panchakarma therapies",
-      detail: `${bookings.length} session${bookings.length === 1 ? "" : "s"}`,
-      amount,
+      label: therapy.name,
+      detail: `${count} session${count === 1 ? "" : "s"} × ${inr(therapy.price)}`,
+      amount: count * therapy.price,
     });
   }
 
   const diets = data.diets.filter(
-    (diet) => diet.patientId === patient.id && diet.status === "active",
+    (diet) => diet.patientId === patient.id && diet.status !== "cancelled",
   );
   if (diets.length > 0) {
     lines.push({
       label: "Sattvic diet",
-      detail: `${diets.length} meal item${diets.length === 1 ? "" : "s"} × ₹${DIET_ITEM_CHARGE}`,
+      detail: `${diets.length} meal item${diets.length === 1 ? "" : "s"} × ${inr(
+        DIET_ITEM_CHARGE,
+      )}`,
       amount: diets.length * DIET_ITEM_CHARGE,
     });
   }

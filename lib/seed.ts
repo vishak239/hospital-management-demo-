@@ -8,7 +8,7 @@ import type {
   Therapy,
 } from "./types";
 
-export const DATA_VERSION = 5;
+export const DATA_VERSION = 6;
 
 const rooms: Room[] = [
   { id: "room-101", number: "101", name: "Vata Ward", kind: "ward", category: "general", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-ananya"], tariff: 2500 },
@@ -164,6 +164,26 @@ const patients: Patient[] = [
     queueStage: "waiting",
     checkedInAt: "09:40",
   },
+  {
+    id: "pat-gopal",
+    name: "Gopal Krishnan",
+    age: 58,
+    gender: "male",
+    phone: "+91 94440 55221",
+    primaryConcern: "Cervical spondylosis",
+    doctorId: "doc-arjun",
+    roomId: null,
+    status: "discharged",
+    admittedOn: "2026-12-12",
+    plannedDays: 5,
+    therapyIds: [],
+    allergies: "None reported",
+    admissionVitals: { bp: "144/92", sugar: 118, weight: 81.2, recordedAt: "2026-12-12" },
+    currentVitals: { bp: "128/82", sugar: 104, weight: 78.9, recordedAt: "2026-12-16" },
+    dischargedOn: "2026-12-16",
+    dischargedFromRoom: "105",
+    settledAmount: 24650,
+  },
 ];
 
 const therapies: Therapy[] = [
@@ -220,6 +240,24 @@ const therapies: Therapy[] = [
     price: 1200,
     roomKind: "therapy",
     description: "Full-body lepa with mineral-rich mud to draw heat and toxins from inflamed tissue.",
+  },
+  {
+    id: "th-hydrotherapy",
+    name: "Hydrotherapy",
+    sanskritName: "जल चिकित्सा",
+    durationMin: 45,
+    price: 1600,
+    roomKind: "therapy",
+    description: "Alternating warm and cool water douches to train circulation and settle the nerves.",
+  },
+  {
+    id: "th-yoga",
+    name: "Morning Yoga",
+    sanskritName: "योग",
+    durationMin: 60,
+    price: 700,
+    roomKind: "therapy",
+    description: "Guided pranayama and gentle asana on the garden deck to open the day.",
   },
   {
     id: "th-steam-bath",
@@ -308,6 +346,11 @@ const bookings: Booking[] = [
   { id: "bk-7", patientId: "pat-ananya", therapyId: "th-shirodhara", roomId: "room-202", slotId: "slot-17", therapist: "Nithin R.", status: "scheduled" },
   { id: "bk-8", patientId: "pat-rahul", therapyId: "th-steam-bath", roomId: "room-203", slotId: "slot-17", therapist: "Anoop M.", status: "scheduled" },
   { id: "bk-9", patientId: "pat-joseph", therapyId: "th-steam-bath", roomId: "room-203", slotId: "slot-16", therapist: "Anoop M.", status: "scheduled" },
+  { id: "bk-10", patientId: "pat-lakshmi", therapyId: "th-mud-bath", roomId: "room-203", slotId: "slot-08", therapist: "Kavitha M.", status: "scheduled" },
+  { id: "bk-11", patientId: "pat-ananya", therapyId: "th-yoga", roomId: "room-201", slotId: "slot-08", therapist: "Sreedevi K.", status: "scheduled" },
+  { id: "bk-12", patientId: "pat-fathima", therapyId: "th-hydrotherapy", roomId: "room-202", slotId: "slot-14", therapist: "Nithin R.", status: "scheduled" },
+  { id: "bk-13", patientId: "pat-vikram", therapyId: "th-hydrotherapy", roomId: "room-202", slotId: "slot-15", therapist: "Anoop M.", status: "completed" },
+  { id: "bk-14", patientId: "pat-rahul", therapyId: "th-steam-bath", roomId: "room-203", slotId: "slot-13", therapist: "Anoop M.", status: "cancelled" },
 ];
 
 const diets: DietItem[] = [

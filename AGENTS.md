@@ -29,6 +29,17 @@
   and `room.status` stay in step with `patient.roomId`.
 - Bills are computed on demand by `buildBill()` in `lib/billing.ts` (room tariff × days +
   therapy prices + a flat diet charge). Nothing about money is persisted.
+- Therapy rows derive their Morning/Afternoon/Evening group from the slot start hour
+  (`windowForHour`), never from stored data; `completeBooking`/`reopenBooking` toggle
+  `completedAt` and the status.
+- `completeDischarge` snapshots `dischargedOn` / `dischargedFromRoom` / `settledAmount`
+  before nulling `roomId` and cancelling the patient's diets and scheduled bookings, so the
+  follow-up list still has an amount to show.
+- The invoice lives in `#invoice-print`; `@media print` in `app/globals.css` hides everything
+  else, so "Print / Save PDF" only needs `window.print()`.
+- WhatsApp follow-ups: `followUpMessage` / `whatsappLink` in `lib/whatsapp.ts` (strip phone
+  to digits, prefix 91 for 10-digit numbers). Clipboard writes need a fallback because
+  plain-http origins block `navigator.clipboard`.
 - Vitals and allergy formatting live in `lib/clinical.ts`; use those helpers instead of
   re-deriving "Day 3 of 7" or "BP x → y" strings in views.
 - Kitchen board reads `lib/kitchen.ts`: `kitchenRows()` resolves a diet row (patient, room,

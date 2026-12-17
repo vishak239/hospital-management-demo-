@@ -62,3 +62,31 @@
     display: none;
   }
 }
+
+@page {
+  margin: 14mm;
+}
+
+/* Print only the invoice, so "Print / Save PDF" needs no printer setup. */
+@media print {
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #invoice-print,
+  #invoice-print * {
+    visibility: visible;
+  }
+
+  #invoice-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    padding: 0;
+  }
+}

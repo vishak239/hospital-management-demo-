@@ -107,6 +107,19 @@ and therapy slots (09:00 / 14:00 / 17:00).
 | Billing & follow-up | Sub-tab listing pending patients with line-item bills, settle & complete discharge, or undo |
 | Capacity guards | Transfers and assignments refuse full rooms and non-ward rooms |
 
+## Module 6 scope — Therapy Schedule, Billing & Follow-up
+
+| Area | Detail |
+| --- | --- |
+| Therapy schedule | Every booking for the day grouped Morning (08–12) / Afternoon (12–16) / Evening (16–19), each row showing time, room, patient, therapy, duration, therapist and status |
+| Mark completed | One click sets `completedAt` and flips the row to Completed with its timestamp; Undo returns it to Scheduled |
+| Cancelled sessions | Doctor or voice cancellations stay on the board, struck through and labelled "Not performed" |
+| Discharge queue | All patients in Discharge Pending (amber), each with room, day of stay and the live bill total |
+| Final invoice | Itemised from live state — room rent (days × tariff), each therapy with session count × price, diet (meals × ₹250) and a grand total in ₹; any inpatient can be previewed from the selector |
+| Print / Save PDF | `window.print()` on an `#invoice-print` block, with `@media print` rules that hide the console so no printer setup is needed |
+| Settlement | **Confirm settlement & discharge** stores `dischargedOn`, `dischargedFromRoom` and the settled amount, cancels the remaining diets/bookings and frees the room back to Vacant |
+| Follow-up | Discharged & Follow-up list with a warm Tanglish message preview, **Click to WhatsApp** (`wa.me` deep link) and a 1-click copy that falls back to selecting the text when the clipboard is blocked |
+
 ### Fallback parser
 
 `lib/command-parser.ts` is deterministic and dependency-free. It runs on the server when
@@ -125,19 +138,27 @@ components/shell/     app shell, sidebar, role switcher, live clock, slot select
 components/views/     one view per role, switched by role-dashboard.tsx
 components/ui/        small presentational kit (Card, Stat, Badge, EmptyState)
 components/reception/ room card + room action drawer
+components/billing/   billing panel — discharge queue, invoice, WhatsApp follow-up
 components/kitchen/   delivery banner + kitchen clock hook
 lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch,
-                      clinical, occupancy, billing, kitchen
+                      clinical, occupancy, billing, kitchen, whatsapp
 ```
 
 ## Data model
 
 `lib/types.ts` defines `Room` (with `category`, `tariff`, `capacity`), `Patient` (with `Vitals`,
-allergies, queue stage and `dischargePending`),
-`DietItem` (with `caretaker` and `deliveredAt`), `Therapy`, `MenuItem`, `Booking` and the
-`DemoData` aggregate. `lib/seed.ts` builds the seed; `DATA_VERSION` (currently 5)
+allergies, queue stage, `dischargePending` and the discharge snapshot (`dischargedOn`,
+`dischargedFromRoom`, `settledAmount`)),
+`DietItem` (with `caretaker` and `deliveredAt`), `Therapy`, `MenuItem`, `Booking` (with
+`completedAt`) and the
+`DemoData` aggregate. `lib/seed.ts` builds the seed; `DATA_VERSION` (currently 6)
 invalidates stored demo data when the schema changes.
 
-## Next up
+## Demo walkthrough
 
-Module 6 — Therapy floor schedule & billing.
+1. **Nurse** — check a patient in, then **Send to Doctor**.
+2. **Doctor** — type “Admit Arjun in Room 105 for 5 days… evening steam bath”.
+3. **Kitchen** — the prep sheet and the room-by-room tracker update instantly; mark a tray delivered.
+4. **Therapist** — mark a session completed and watch the invoice change.
+5. **Reception → Billing & follow-up** — settle a pending discharge, print the invoice, then send the WhatsApp follow-up.
+6. **Reset demo data** in the sidebar restores the seed at any point.

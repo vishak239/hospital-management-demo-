@@ -6,17 +6,14 @@ import {
   CalendarPlus,
   DoorOpen,
   LogOut,
-  ReceiptIndianRupee,
-  Undo2,
   Users,
 } from "lucide-react";
+import { BillingPanel } from "@/components/billing/billing-panel";
 import { CommandBar } from "@/components/command-bar";
 import { RoomCard } from "@/components/reception/room-card";
 import { RoomDrawer } from "@/components/reception/room-drawer";
 import { useDemoData } from "@/components/providers/demo-data-provider";
-import { Badge, Card, CardHeader, EmptyState } from "@/components/ui/kit";
-import { buildBill } from "@/lib/billing";
-import { dayOfStay } from "@/lib/clinical";
+import { Card } from "@/components/ui/kit";
 import { buildLookups } from "@/lib/lookups";
 import {
   occupancySummary,
@@ -27,7 +24,7 @@ import {
   wardRooms,
 } from "@/lib/occupancy";
 import { slotLabel, TIME_SLOTS } from "@/lib/slots";
-import { cn, formatDate, inr } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const fieldClass =
   "w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-sm text-ink outline-none transition focus:border-moss-500 focus:ring-2 focus:ring-moss-100";
@@ -306,85 +303,7 @@ export function ReceptionView() {
           </Card>
         </>
       ) : (
-        <Card>
-          <CardHeader
-            title="Billing & follow-up"
-            subtitle="Patients marked for discharge — settle and free the bed"
-            icon={ReceiptIndianRupee}
-            action={<Badge tone="sand">{pending.length} pending</Badge>}
-          />
-          {pending.length === 0 ? (
-            <div className="p-5">
-              <EmptyState message="No pending discharges. Open an occupied room and initiate one." />
-            </div>
-          ) : (
-            <ul className="divide-y divide-sand-200/70">
-              {pending.map((patient) => {
-                const room = data.rooms.find((candidate) => candidate.id === patient.roomId);
-                const bill = buildBill(data, patient, today);
-                const stay = dayOfStay(patient, today);
-
-                return (
-                  <li key={patient.id} className="px-5 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-medium text-ink">
-                          {patient.name}
-                          <span className="ml-2 text-[11px] font-normal text-ink-soft/65">
-                            Room {room?.number ?? "—"} · Day {stay.day}
-                            {stay.total ? ` of ${stay.total}` : ""} · since{" "}
-                            {formatDate(patient.admittedOn)}
-                          </span>
-                        </p>
-                        <p className="text-[11px] text-ink-soft/70">{patient.primaryConcern}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-display text-xl font-semibold text-ink">
-                          {inr(bill.total)}
-                        </p>
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-ink-soft/55">
-                          total payable
-                        </p>
-                      </div>
-                    </div>
-
-                    <ul className="mt-2 grid gap-1 sm:grid-cols-3">
-                      {bill.lines.map((line) => (
-                        <li
-                          key={line.label}
-                          className="rounded-lg bg-sand-50 px-2.5 py-1.5 text-[10px] text-ink-soft/75"
-                        >
-                          <span className="font-medium text-ink">{line.label}</span>
-                          <span className="block text-ink-soft/60">{line.detail}</span>
-                          <span className="font-medium text-ink">{inr(line.amount)}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => completeDischarge(patient.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-moss-800 px-3 py-1.5 text-[11px] font-medium text-moss-50 transition hover:bg-moss-700"
-                      >
-                        <ReceiptIndianRupee className="size-3" />
-                        Settle & complete discharge
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => cancelDischarge(patient.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-sand-300 bg-white px-3 py-1.5 text-[11px] font-medium text-ink-soft transition hover:bg-sand-50"
-                      >
-                        <Undo2 className="size-3" />
-                        Undo pending discharge
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
+        <BillingPanel onOpenRooms={() => setTab("rooms")} />
       )}
 
       {openRoom ? (
