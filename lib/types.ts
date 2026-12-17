@@ -22,7 +22,16 @@ export interface Room {
   patientIds: string[];
 }
 
-export type PatientStatus = "inpatient" | "outpatient" | "discharged";
+export type PatientStatus = "pre_consult" | "inpatient" | "outpatient" | "discharged";
+
+export type QueueStage = "waiting" | "with_doctor";
+
+export interface Vitals {
+  bp: string;
+  sugar: number;
+  weight: number;
+  recordedAt: string;
+}
 
 export interface Patient {
   id: string;
@@ -37,6 +46,11 @@ export interface Patient {
   admittedOn: string;
   plannedDays?: number;
   therapyIds: string[];
+  allergies: string;
+  admissionVitals: Vitals;
+  currentVitals: Vitals;
+  queueStage?: QueueStage;
+  checkedInAt?: string;
 }
 
 export type MealWindow = "morning" | "afternoon" | "evening";
@@ -82,6 +96,7 @@ export interface Booking {
   therapyId: string;
   roomId: string;
   slotId: string;
+  time?: string;
   therapist: string;
   status: "scheduled" | "completed" | "cancelled";
 }

@@ -23,13 +23,27 @@ import type { Booking, DemoData, RoleId } from "@/lib/types";
 
 type BookingInput = Omit<Booking, "id" | "status">;
 
+export interface CheckInInput {
+  name: string;
+  age: number;
+  condition: string;
+  bp: string;
+  sugar: number;
+  weight: number;
+  allergies: string;
+}
+
 interface DemoDataContextValue {
   data: DemoData;
   role: RoleId;
   hydrated: boolean;
   activeSlotId: string;
+  focusPatientId: string | null;
   setRole: (role: RoleId) => void;
   setActiveSlotId: (slotId: string) => void;
+  setFocusPatientId: (patientId: string | null) => void;
+  checkInPatient: (input: CheckInInput) => { ok: boolean; error?: string; patientId?: string };
+  sendToDoctor: (patientId: string) => void;
   scheduleBooking: (input: BookingInput) => { ok: boolean; error?: string };
   completeBooking: (bookingId: string) => void;
   dispatchCommand: (
@@ -62,6 +76,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     () => slotForHour(new Date().getHours()).id,
   );
   const [hydrated, setHydrated] = useState(false);
+  const [focusPatientId, setFocusPatientId] = useState<string | null>(null);
 
   useEffect(() => {
     setData(loadDemoData());
@@ -90,6 +105,80 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       // ignore
     }
   }, []);
+
+  const checkInPatient = useCallback((input: CheckInInput) => {
+    const name = input.name.trim();
+    const condition = input.condition.trim();
+    const bp = input.bp.trim();
+
+    if (!name) return { ok: false, error: "Patient name is required." };
+    if (!Number.isFinite(input.age) || input.age < 1 || input.age > 120) {
+      return { ok: false, error: "Age must be between 1 and 120." };
+    }
+    if (!condition) return { ok: false, error: "Condition is required." };
+    if (!bp) return { ok: false, error: "BP is required." };
+    if (!Number.isFinite(input.sugar) || input.sugar <= 0) {
+      return { ok: false, error: "Fasting sugar must be a positive number." };
+    }
+    if (!Number.isFinite(input.weight) || input.weight <= 0) {
+      return { ok: false, error: "Weight must be a positive number." };
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const patientId = `pat-${Date.now().toString(36)}`;
+    const checkedInAt = new Date().toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    const vitals = {
+      bp,
+      sugar: input.sugar,
+      weight: input.weight,
+      recordedAt: today,
+    };
+
+    setData((current) => ({
+      ...current,
+      patients: [
+        ...current.patients,
+        {
+          id: patientId,
+          name,
+          age: input.age,
+          gender: "other",
+          phone: "—",
+          primaryConcern: condition,
+          doctorId: "doc-meera",
+          roomId: null,
+          status: "pre_consult",
+          admittedOn: today,
+          therapyIds: [],
+          allergies: input.allergies.trim() || "None reported",
+          admissionVitals: vitals,
+          currentVitals: { ...vitals },
+          queueStage: "waiting",
+          checkedInAt,
+        },
+      ],
+    }));
+
+    return { ok: true, patientId };
+  }, []);
+
+  const sendToDoctor = useCallback(
+    (patientId: string) => {
+      setData((current) => ({
+        ...current,
+        patients: current.patients.map((patient) =>
+          patient.id === patientId ? { ...patient, queueStage: "with_doctor" } : patient,
+        ),
+      }));
+      setFocusPatientId(patientId);
+      setRole("doctor");
+    },
+    [setRole],
+  );
 
   const scheduleBooking = useCallback(
     (input: BookingInput) => {
@@ -156,8 +245,12 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       role,
       hydrated,
       activeSlotId,
+      focusPatientId,
       setRole,
       setActiveSlotId,
+      setFocusPatientId,
+      checkInPatient,
+      sendToDoctor,
       scheduleBooking,
       completeBooking,
       dispatchCommand,
@@ -168,8 +261,11 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       role,
       hydrated,
       activeSlotId,
+      focusPatientId,
       setRole,
       scheduleBooking,
+      checkInPatient,
+      sendToDoctor,
       completeBooking,
       dispatchCommand,
       resetDemoData,

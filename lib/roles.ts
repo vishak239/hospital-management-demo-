@@ -36,8 +36,8 @@ export const ROLES: RoleConfig[] = [
   {
     id: "doctor",
     label: "Doctor",
-    blurb: "Consultations and care plans",
-    headline: "Consultation desk",
+    blurb: "Diet & therapy plans",
+    headline: "Doctor command",
     icon: Stethoscope,
   },
   {

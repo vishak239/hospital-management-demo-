@@ -36,7 +36,7 @@ deterministic parser and the confirmation card labels the source `Local parser`.
 
 | Area | Detail |
 | --- | --- |
-| Demo data | 10 numbered rooms (ward, therapy, consultation), 6 patients, 7 sattvic menu items, 6 therapies, 9 bookings, 15 diet items |
+| Demo data | 10 numbered rooms (ward, therapy, consultation), 8 patients (6 admitted, 2 checked in), 7 sattvic menu items, 7 therapies, 9 bookings, 15 diet items |
 | State | `DemoDataProvider` (React Context) mirrors to `localStorage` and rehydrates on load |
 | Reset | "Reset demo data" in the sidebar / mobile header wipes storage and restores the seed |
 | Roles | 7-tab switcher: Admin, Nurse, Doctor, Therapist, Reception, Kitchen, Patient |
@@ -48,7 +48,7 @@ deterministic parser and the confirmation card labels the source `Local parser`.
 | --- | --- |
 | Command bar | `components/command-bar.tsx`, mounted on Nurse Intake, Doctor Command and Reception & Rooms |
 | Voice input | Web Speech API with an `en-IN` / `ta-IN` toggle, interim transcript preview and a pulsing mic |
-| Parsing | `POST /api/parse-command` → Gemini `gemini-2.5-flash`; falls back to `lib/command-parser.ts` |
+| Parsing | `POST /api/parse-command` → Gemini `gemini-2.5-flash`; falls back to `lib/command-parser.ts` (compound commands and clock times included) |
 | Confirmation | AI card lists each parsed action, with `Confirm & Dispatch` and `Edit` (restores the typed command) |
 | Dispatch | `lib/dispatch.ts` mutates rooms, patients, diets and bookings in one pass, then persists |
 | Demo pills | Four one-click sample commands under the input |
@@ -60,12 +60,25 @@ deterministic parser and the confirmation card labels the source `Local parser`.
 | Admit | `Admit Arjun in Room 105 for 5 days for diabetes. Morning ash gourd juice, afternoon millet diet, evening steam bath` |
 | Cancel therapy | `Cancel evening steam bath for Room 102 today` |
 | Update diet | `Change Room 101 morning diet to Bottle Gourd juice` |
+| Compound | `Change Room 102 morning diet to Bottle Gourd juice and add 10:30 AM Mud Bath` |
+| Add therapy | `add 10:30 AM Mud Bath` |
 | Discharge | `Discharge Room 101` |
 
 Actions the parser can emit: `admit_patient`, `update_diet`, `cancel_diet`,
 `schedule_therapy`, `cancel_therapy`, `discharge_patient`. Meal windows are
 `morning` / `afternoon` / `evening` and map to fixed diet times (07:30 / 13:00 / 18:30)
 and therapy slots (09:00 / 14:00 / 17:00).
+
+## Module 3 scope — Nurse Intake & Doctor Command
+
+| Area | Detail |
+| --- | --- |
+| Quick intake | One-row form (name, age, condition, BP, fasting sugar, weight, allergies) that creates a `pre_consult` patient with the vitals attached |
+| Pre-consult queue | Checked-in patients waiting for a plan, with a 1-click **Send to Doctor** that marks them `with_doctor`, focuses the chart and switches to the Doctor tab |
+| Doctor split view | Left: admitted + sent-by-nurse roster with room, day of stay and admission → current vitals. Right: the selected patient's Morning / Afternoon / Evening timetable above the command bar |
+| Live propagation | One dispatch updates the chart, the Kitchen diet board and the Therapy floor together |
+| Queue conversion | `admit_patient` matches a checked-in patient by name and admits them in place, keeping intake vitals and allergies instead of creating a duplicate |
+| Timed therapies | “add 10:30 AM Mud Bath” stores the exact `time` on the booking and lands in the 10:00–11:00 slot |
 
 ### Fallback parser
 
@@ -79,20 +92,21 @@ is unreachable. It understands English and a small set of Tamil intent keywords
 ```
 app/                  App Router entry + api/parse-command route
 components/command/   confirmation card, Web Speech hook
-components/command-bar.tsx  reusable AI command bar
+components/command-bar.tsx  reusable AI command bar (surface + placeholder props)
 components/providers/ demo-data-provider.tsx — context + localStorage
 components/shell/     app shell, sidebar, role switcher, live clock, slot selector
 components/views/     one view per role, switched by role-dashboard.tsx
 components/ui/        small presentational kit (Card, Stat, Badge, EmptyState)
-lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch
+lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch, clinical
 ```
 
 ## Data model
 
-`lib/types.ts` defines `Room`, `Patient`, `DietItem`, `Therapy`, `MenuItem`, `Booking`
-and the `DemoData` aggregate. `lib/seed.ts` builds the seed; `DATA_VERSION` (currently 2)
-invalidates stored demo data when the schema changes.
+`lib/types.ts` defines `Room`, `Patient` (with `Vitals`, allergies and queue stage),
+`DietItem`, `Therapy`, `MenuItem`, `Booking` and the `DemoData` aggregate. `lib/seed.ts`
+builds the seed; `DATA_VERSION` (currently 3) invalidates stored demo data when the schema
+changes.
 
 ## Next up
 
-Module 3 — Nurse Intake & Doctor Command workspace, built on the Module 2 command engine.
+Module 4 — Reception & interactive room grid.

@@ -25,7 +25,7 @@ Output shape:
       "therapies": [{ "name": "Steam Bath", "window": "evening" }] },
     { "type": "update_diet", "roomNumber": "101", "meal": "morning", "label": "Bottle gourd juice" },
     { "type": "cancel_diet", "roomNumber": "102", "meal": "evening" },
-    { "type": "schedule_therapy", "roomNumber": "103", "therapyName": "Abhyanga", "window": "morning" },
+    { "type": "schedule_therapy", "roomNumber": "103", "therapyName": "Mud Bath", "window": "morning", "time": "10:30" },
     { "type": "cancel_therapy", "roomNumber": "102", "therapyName": "Steam Bath", "window": "evening" },
     { "type": "discharge_patient", "roomNumber": "101" }
   ]
@@ -33,6 +33,10 @@ Output shape:
 
 Rules:
 - "meal" and "window" must be one of: morning, afternoon, evening.
+- A command may join several changes with "and" — return one action per change, in order.
+- When the command names a clock time (e.g. "10:30 AM"), set "time" as 24-hour "HH:MM" on the
+  schedule_therapy action and pick the matching window (before 12:00 morning, before 16:00
+  afternoon, otherwise evening).
 - Use only rooms and therapies from the lists provided by the user message.
 - Keep patient names and diet labels in title case, and never invent a room number.
 - Admit actions must include every diet item and therapy mentioned in the command.

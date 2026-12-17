@@ -1,5 +1,5 @@
 import { MEAL_WINDOW_SLOT, MEAL_WINDOW_TIME, type CommandAction } from "./commands";
-import { TIME_SLOTS } from "./slots";
+import { slotForTimeLabel, TIME_SLOTS } from "./slots";
 import type { DemoData, DietItem, MealWindow, Patient, Room, Therapy } from "./types";
 
 export interface DispatchOutcome {
@@ -117,24 +117,47 @@ export function applyCommandActions(
           continue;
         }
 
-        const patientId = nextId("pat", draft);
-        const therapyIds: string[] = [];
+        // A patient already checked in at the nurse desk is admitted in place, keeping
+        // the vitals and allergies captured during intake.
+        const needle = action.patientName.toLowerCase();
+        const queued = draft.patients.find((patient) => {
+          if (patient.status !== "pre_consult") return false;
+          const name = patient.name.toLowerCase();
+          return name === needle || name.startsWith(`${needle} `) || name.split(" ")[0] === needle;
+        });
 
-        const patient: Patient = {
-          id: patientId,
-          name: action.patientName,
-          age: 40,
-          gender: "other",
-          phone: "—",
-          primaryConcern: action.condition,
-          doctorId: "doc-meera",
-          roomId: room.id,
-          status: "inpatient",
-          admittedOn: today,
-          plannedDays: action.days,
-          therapyIds,
-        };
-        draft.patients.push(patient);
+        const patientId = queued?.id ?? nextId("pat", draft);
+        const therapyIds: string[] = queued?.therapyIds ?? [];
+
+        if (queued) {
+          queued.roomId = room.id;
+          queued.status = "inpatient";
+          queued.admittedOn = today;
+          queued.plannedDays = action.days;
+          queued.primaryConcern = action.condition || queued.primaryConcern;
+          queued.queueStage = undefined;
+          queued.checkedInAt = undefined;
+        } else {
+          const vitals = { bp: "—", sugar: 0, weight: 0, recordedAt: today };
+          const patient: Patient = {
+            id: patientId,
+            name: action.patientName,
+            age: 40,
+            gender: "other",
+            phone: "—",
+            primaryConcern: action.condition,
+            doctorId: "doc-meera",
+            roomId: room.id,
+            status: "inpatient",
+            admittedOn: today,
+            plannedDays: action.days,
+            therapyIds,
+            allergies: "Not recorded",
+            admissionVitals: { ...vitals },
+            currentVitals: { ...vitals },
+          };
+          draft.patients.push(patient);
+        }
 
         for (const diet of action.diets) {
           draft.diets.push({
@@ -241,7 +264,12 @@ export function applyCommandActions(
           errors.push(`Therapy “${action.therapyName}” is not in the catalogue.`);
           continue;
         }
-        const slotId = MEAL_WINDOW_SLOT[action.window];
+        const slot = action.time ? slotForTimeLabel(action.time) : undefined;
+        if (action.time && !slot) {
+          errors.push(`${action.time} is outside clinic hours (08:00–19:00).`);
+          continue;
+        }
+        const slotId = slot?.id ?? MEAL_WINDOW_SLOT[action.window];
         const therapyRoom = pickTherapyRoom(draft, therapy, slotId);
         if (!therapyRoom) {
           errors.push(`No therapy room is free for ${therapy.name}.`);
@@ -253,12 +281,15 @@ export function applyCommandActions(
           therapyId: therapy.id,
           roomId: therapyRoom.id,
           slotId,
+          time: action.time,
           therapist: "AI dispatch",
           status: "scheduled",
         });
         if (!patient.therapyIds.includes(therapy.id)) patient.therapyIds.push(therapy.id);
         summaries.push(
-          `Scheduled ${therapy.name} for Room ${room.number} in the ${action.window} window.`,
+          `Scheduled ${therapy.name} for Room ${room.number} at ${
+            action.time ?? `${action.window} window`
+          }.`,
         );
         break;
       }

@@ -42,6 +42,7 @@ export interface ScheduleTherapyAction {
   roomNumber: string;
   therapyName: string;
   window: MealWindow;
+  time?: string;
 }
 
 export interface CancelTherapyAction {
@@ -123,7 +124,11 @@ export function describeAction(action: CommandAction): {
     case "schedule_therapy":
       return {
         title: `Schedule ${action.therapyName} for Room ${action.roomNumber}`,
-        details: [`${WINDOW_LABEL[action.window]} window`],
+        details: [
+          action.time
+            ? `${action.time} · ${WINDOW_LABEL[action.window].toLowerCase()} window`
+            : `${WINDOW_LABEL[action.window]} window`,
+        ],
       };
     case "cancel_therapy":
       return {
@@ -208,11 +213,13 @@ export function normalizeActions(input: unknown): CommandAction[] {
       case "schedule_therapy": {
         const therapyName = asString(item.therapyName);
         if (!therapyName) continue;
+        const time = asString(item.time);
         actions.push({
           type: "schedule_therapy",
           roomNumber,
           therapyName,
           window: asWindow(item.window) ?? "morning",
+          time: time && /^\d{1,2}:\d{2}$/.test(time) ? time : undefined,
         });
         break;
       }

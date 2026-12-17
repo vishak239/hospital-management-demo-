@@ -1,4 +1,5 @@
 import { summarizeActions, type CommandAction, type CommandContext, type ParseResult } from "./commands";
+import { windowForHour } from "./slots";
 import type { MealWindow } from "./types";
 
 const WINDOW_WORDS: Array<[RegExp, MealWindow]> = [
@@ -8,6 +9,7 @@ const WINDOW_WORDS: Array<[RegExp, MealWindow]> = [
 ];
 
 const THERAPY_ALIASES: Array<[RegExp, string]> = [
+  [/mud\s*(?:bath|pack|therapy)?/i, "Mud Bath"],
   [/steam\s*(?:bath|room|therapy|sweat)?|ஸ்டீம்/i, "Steam Bath"],
   [/abhyanga|oil\s*massage|body\s*massage|massage/i, "Abhyanga"],
   [/shirodhara|shiro\s*dhara/i, "Shirodhara"],
@@ -18,6 +20,9 @@ const THERAPY_ALIASES: Array<[RegExp, string]> = [
 
 const DIET_WORDS =
   /\b(diet|meal|food|juice|soup|kadha|porridge|idli|khichdi|curry|buttermilk|drink|breakfast|lunch|dinner)\b|உணவு|சாறு/i;
+
+const INTENT_PATTERN =
+  /\b(admit|admission|discharge|check\s*-?\s*out|release|cancel|stop|skip|remove|hold|delete|change|update|switch|replace|modify|set|add|schedule|book|include)\b|அனுமதி|ரத்து|மாற்று|வெளியேற்ற/i;
 
 function windowFromWord(word: string): MealWindow | undefined {
   return WINDOW_WORDS.find(([pattern]) => pattern.test(word))?.[1];
@@ -32,6 +37,28 @@ export function findRoomNumber(text: string): string | undefined {
   if (explicit) return explicit[1];
   const bare = text.match(/\b(\d{3})\b/);
   return bare?.[1];
+}
+
+export function findTime(text: string): string | undefined {
+  const meridiem = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+  if (meridiem) {
+    let hour = Number(meridiem[1]);
+    const minutes = meridiem[2] ?? "00";
+    const suffix = meridiem[3].toLowerCase();
+    if (suffix === "pm" && hour < 12) hour += 12;
+    if (suffix === "am" && hour === 12) hour = 0;
+    if (hour >= 0 && hour <= 23) {
+      return `${String(hour).padStart(2, "0")}:${minutes}`;
+    }
+  }
+
+  const colon = text.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (colon) {
+    const hour = Number(colon[1]);
+    if (hour >= 0 && hour <= 23) return `${String(hour).padStart(2, "0")}:${colon[2]}`;
+  }
+
+  return undefined;
 }
 
 function findDays(text: string): number | undefined {
@@ -156,16 +183,25 @@ function findNewValue(text: string): string | undefined {
   return value || undefined;
 }
 
-export function parseCommandLocally(text: string, ctx: CommandContext): ParseResult {
-  const raw = text.replace(/\s+/g, " ").trim();
+function splitCompound(text: string): string[] {
+  const parts = text
+    .split(/\s+(?:and|plus|also|then)\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return [text];
+  const withIntent = parts.filter((part) => INTENT_PATTERN.test(part));
+  return withIntent.length >= 2 ? parts : [text];
+}
+
+function parseSingle(
+  raw: string,
+  ctx: CommandContext,
+  fallbackRoom?: string,
+): ParseResult {
   const lower = raw.toLowerCase();
   const warnings: string[] = [];
+  const roomNumber = findRoomNumber(raw) ?? fallbackRoom;
 
-  if (!raw) {
-    return { actions: [], summary: "Type or speak a command first.", warnings };
-  }
-
-  const roomNumber = findRoomNumber(raw);
   if (!roomNumber) {
     return {
       actions: [],
@@ -181,10 +217,13 @@ export function parseCommandLocally(text: string, ctx: CommandContext): ParseRes
   const mealWindow = findWindow(lower);
   const therapyName = findTherapy(lower, ctx.therapies);
   const mentionsDiet = DIET_WORDS.test(lower);
+  const time = findTime(raw);
+  const timeWindow = time ? windowForHour(Number(time.slice(0, 2))) : undefined;
 
   const isDischarge = /\b(discharge|discharging|check\s*-?\s*out|release)\b|வெளியேற்ற|டிஸ்சார்ஜ்/i.test(lower);
   const isAdmit = /\b(admit|admission|register|enrol|enroll|new\s+patient)\b|அனுமதி/i.test(lower);
   const isCancel = /\b(cancel|stop|skip|remove|hold|delete)\b|ரத்து|நிறுத்து/i.test(lower);
+  const isAdd = /\b(add|schedule|book|include)\b|சேர்/i.test(lower);
   const isChange = /\b(change|update|switch|replace|modify|set)\b|மாற்று/i.test(lower);
 
   if (isDischarge) {
@@ -211,19 +250,11 @@ export function parseCommandLocally(text: string, ctx: CommandContext): ParseRes
     }
 
     if (therapies.length === 0 && therapyName) {
-      therapies.push({ name: therapyName, window: mealWindow ?? "morning" });
+      therapies.push({ name: therapyName, window: timeWindow ?? mealWindow ?? "morning" });
     }
 
     const actions: CommandAction[] = [
-      {
-        type: "admit_patient",
-        patientName,
-        roomNumber,
-        days,
-        condition,
-        diets,
-        therapies,
-      },
+      { type: "admit_patient", patientName, roomNumber, days, condition, diets, therapies },
     ];
 
     if (diets.length === 0 && therapies.length === 0) {
@@ -246,13 +277,40 @@ export function parseCommandLocally(text: string, ctx: CommandContext): ParseRes
       return { actions, summary: summarizeActions(actions), warnings };
     }
 
-    const actions: CommandAction[] = [
-      { type: "cancel_therapy", roomNumber, window: mealWindow },
-    ];
+    const actions: CommandAction[] = [{ type: "cancel_therapy", roomNumber, window: mealWindow }];
     if (!/\ball\b/i.test(lower)) {
       warnings.push("No therapy name was recognised — every therapy in that window will be cancelled.");
     }
     return { actions, summary: summarizeActions(actions), warnings };
+  }
+
+  if (isAdd) {
+    if (therapyName) {
+      const actions: CommandAction[] = [
+        {
+          type: "schedule_therapy",
+          roomNumber,
+          therapyName,
+          window: timeWindow ?? mealWindow ?? "morning",
+          time,
+        },
+      ];
+      return { actions, summary: summarizeActions(actions), warnings };
+    }
+
+    const newDiet = findNewValue(raw);
+    if (newDiet) {
+      const actions: CommandAction[] = [
+        { type: "update_diet", roomNumber, meal: mealWindow ?? "morning", label: toTitleCase(newDiet) },
+      ];
+      return { actions, summary: summarizeActions(actions), warnings };
+    }
+
+    return {
+      actions: [],
+      summary: "Tell me which therapy or diet to add — try “add 10:30 AM Mud Bath”.",
+      warnings: ["No therapy or diet recognised."],
+    };
   }
 
   if (isChange) {
@@ -264,7 +322,8 @@ export function parseCommandLocally(text: string, ctx: CommandContext): ParseRes
           type: "schedule_therapy",
           roomNumber,
           therapyName,
-          window: mealWindow ?? "morning",
+          window: timeWindow ?? mealWindow ?? "morning",
+          time,
         },
       ];
       return { actions, summary: summarizeActions(actions), warnings };
@@ -294,4 +353,39 @@ export function parseCommandLocally(text: string, ctx: CommandContext): ParseRes
     summary: "I can admit, discharge, or change diets and therapies. Try one of the sample commands.",
     warnings: ["Command intent not recognised."],
   };
+}
+
+export function parseCommandLocally(text: string, ctx: CommandContext): ParseResult {
+  const raw = text.replace(/\s+/g, " ").trim();
+
+  if (!raw) {
+    return { actions: [], summary: "Type or speak a command first.", warnings: [] };
+  }
+
+  const single = parseSingle(raw, ctx);
+  if (single.actions.some((action) => action.type === "admit_patient")) return single;
+
+  const segments = splitCompound(raw);
+  if (segments.length > 1) {
+    const actions: CommandAction[] = [];
+    const warnings: string[] = [];
+    let room = findRoomNumber(raw);
+
+    for (const segment of segments) {
+      const result = parseSingle(segment, ctx, room);
+      actions.push(...result.actions);
+      warnings.push(...result.warnings);
+      room = findRoomNumber(segment) ?? room;
+    }
+
+    if (actions.length > 0) {
+      return {
+        actions,
+        summary: summarizeActions(actions),
+        warnings: [...new Set(warnings)],
+      };
+    }
+  }
+
+  return single;
 }

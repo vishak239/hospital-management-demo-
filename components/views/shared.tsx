@@ -14,6 +14,7 @@ export function RoomStatusBadge({ status }: { status: RoomStatus }) {
 }
 
 const PATIENT_STATUS: Record<Patient["status"], { label: string; tone: Tone }> = {
+  pre_consult: { label: "Checked in", tone: "clay" },
   inpatient: { label: "Inpatient", tone: "moss" },
   outpatient: { label: "Outpatient", tone: "sand" },
   discharged: { label: "Discharged", tone: "ink" },

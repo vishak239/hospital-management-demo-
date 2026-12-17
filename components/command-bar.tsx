@@ -47,9 +47,11 @@ function todayISO() {
 
 export function CommandBar({
   surface,
+  placeholder,
   className,
 }: {
   surface: string;
+  placeholder?: string;
   className?: string;
 }) {
   const { data, dispatchCommand } = useDemoData();
@@ -182,7 +184,7 @@ export function CommandBar({
             ref={inputRef}
             value={text}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Type or speak a command — e.g. “Discharge Room 101”"
+            placeholder={placeholder ?? "Type or speak a command — e.g. “Discharge Room 101”"}
             autoComplete="off"
             className="min-w-0 flex-1 bg-transparent px-1 text-sm text-ink outline-none placeholder:text-ink-soft/50"
           />

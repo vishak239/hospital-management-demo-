@@ -8,7 +8,7 @@ import type {
   Therapy,
 } from "./types";
 
-export const DATA_VERSION = 2;
+export const DATA_VERSION = 3;
 
 const rooms: Room[] = [
   { id: "room-101", number: "101", name: "Vata Suite", kind: "ward", floor: 1, capacity: 2, status: "occupied", patientIds: ["pat-ananya"] },
@@ -37,6 +37,9 @@ const patients: Patient[] = [
     admittedOn: "2026-12-15",
     plannedDays: 7,
     therapyIds: ["th-abhyanga", "th-shirodhara"],
+    allergies: "None reported",
+    admissionVitals: { bp: "130/86", sugar: 96, weight: 68.4, recordedAt: "2026-12-15" },
+    currentVitals: { bp: "124/80", sugar: 92, weight: 66.8, recordedAt: "2026-12-17" },
   },
   {
     id: "pat-rahul",
@@ -51,6 +54,9 @@ const patients: Patient[] = [
     admittedOn: "2026-12-16",
     plannedDays: 5,
     therapyIds: ["th-kati-basti", "th-steam-bath"],
+    allergies: "Diclofenac",
+    admissionVitals: { bp: "138/90", sugar: 104, weight: 82, recordedAt: "2026-12-16" },
+    currentVitals: { bp: "130/84", sugar: 98, weight: 80.5, recordedAt: "2026-12-17" },
   },
   {
     id: "pat-fathima",
@@ -64,6 +70,9 @@ const patients: Patient[] = [
     status: "outpatient",
     admittedOn: "2026-12-17",
     therapyIds: ["th-shirodhara"],
+    allergies: "None reported",
+    admissionVitals: { bp: "118/76", sugar: 88, weight: 54.2, recordedAt: "2026-12-17" },
+    currentVitals: { bp: "116/74", sugar: 90, weight: 54, recordedAt: "2026-12-17" },
   },
   {
     id: "pat-vikram",
@@ -78,6 +87,9 @@ const patients: Patient[] = [
     admittedOn: "2026-12-12",
     plannedDays: 10,
     therapyIds: ["th-pizhichil", "th-njavarakizhi"],
+    allergies: "Shellfish",
+    admissionVitals: { bp: "148/94", sugar: 168, weight: 88.6, recordedAt: "2026-12-12" },
+    currentVitals: { bp: "134/86", sugar: 121, weight: 85.2, recordedAt: "2026-12-17" },
   },
   {
     id: "pat-lakshmi",
@@ -92,6 +104,9 @@ const patients: Patient[] = [
     admittedOn: "2026-12-14",
     plannedDays: 8,
     therapyIds: ["th-njavarakizhi", "th-kati-basti"],
+    allergies: "None reported",
+    admissionVitals: { bp: "142/88", sugar: 112, weight: 71.5, recordedAt: "2026-12-14" },
+    currentVitals: { bp: "136/84", sugar: 106, weight: 70.8, recordedAt: "2026-12-17" },
   },
   {
     id: "pat-joseph",
@@ -106,6 +121,45 @@ const patients: Patient[] = [
     admittedOn: "2026-12-16",
     plannedDays: 6,
     therapyIds: ["th-pizhichil", "th-steam-bath"],
+    allergies: "Sulfa drugs",
+    admissionVitals: { bp: "126/82", sugar: 98, weight: 74, recordedAt: "2026-12-16" },
+    currentVitals: { bp: "122/80", sugar: 94, weight: 72.6, recordedAt: "2026-12-17" },
+  },
+  {
+    id: "pat-sneha",
+    name: "Sneha Krishnan",
+    age: 31,
+    gender: "female",
+    phone: "+91 90350 44112",
+    primaryConcern: "Insomnia & acidity",
+    doctorId: "doc-meera",
+    roomId: null,
+    status: "pre_consult",
+    admittedOn: "2026-12-17",
+    therapyIds: [],
+    allergies: "None reported",
+    admissionVitals: { bp: "112/72", sugar: 84, weight: 57.3, recordedAt: "2026-12-17" },
+    currentVitals: { bp: "112/72", sugar: 84, weight: 57.3, recordedAt: "2026-12-17" },
+    queueStage: "waiting",
+    checkedInAt: "09:20",
+  },
+  {
+    id: "pat-manoj",
+    name: "Manoj Kumar",
+    age: 45,
+    gender: "male",
+    phone: "+91 98952 10764",
+    primaryConcern: "Sciatica (left leg)",
+    doctorId: "doc-arjun",
+    roomId: null,
+    status: "pre_consult",
+    admittedOn: "2026-12-17",
+    therapyIds: [],
+    allergies: "Penicillin",
+    admissionVitals: { bp: "136/88", sugar: 102, weight: 79.4, recordedAt: "2026-12-17" },
+    currentVitals: { bp: "136/88", sugar: 102, weight: 79.4, recordedAt: "2026-12-17" },
+    queueStage: "waiting",
+    checkedInAt: "09:40",
   },
 ];
 
@@ -154,6 +208,15 @@ const therapies: Therapy[] = [
     price: 1500,
     roomKind: "therapy",
     description: "Retained warm oil pooled over the lumbar spine for disc and sciatic pain.",
+  },
+  {
+    id: "th-mud-bath",
+    name: "Mud Bath",
+    sanskritName: "मृत्तिका स्नान",
+    durationMin: 40,
+    price: 1200,
+    roomKind: "therapy",
+    description: "Full-body lepa with mineral-rich mud to draw heat and toxins from inflamed tissue.",
   },
   {
     id: "th-steam-bath",

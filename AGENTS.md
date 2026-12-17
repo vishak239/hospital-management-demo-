@@ -18,5 +18,11 @@
 - AI commands: UI → `/api/parse-command` → `lib/command-parser.ts` fallback → `lib/dispatch.ts`
   (pure `applyCommandActions`) → `dispatchCommand` in the provider. Never mutate demo data
   directly from a component; always go through the dispatcher so all tabs update together.
+- Intake → plan flow: `checkInPatient` (nurse form) creates a `pre_consult` patient,
+  `sendToDoctor` flips `queueStage` to `with_doctor` and sets `focusPatientId`; the doctor
+  view reads `focusPatientId` as its selection. `admit_patient` converts a matching
+  checked-in patient in place — do not create a second record.
+- Vitals and allergy formatting live in `lib/clinical.ts`; use those helpers instead of
+  re-deriving "Day 3 of 7" or "BP x → y" strings in views.
 - `GEMINI_API_KEY` is optional. Anything that calls Gemini must keep the deterministic
   parser as a fallback and must never throw into the UI.
