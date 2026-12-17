@@ -31,5 +31,9 @@
   therapy prices + a flat diet charge). Nothing about money is persisted.
 - Vitals and allergy formatting live in `lib/clinical.ts`; use those helpers instead of
   re-deriving "Day 3 of 7" or "BP x → y" strings in views.
+- Kitchen board reads `lib/kitchen.ts`: `kitchenRows()` resolves a diet row (patient, room,
+  delivery state) and `kitchenSummary()` feeds the shared `DeliveryBanner`. Delivery status is
+  derived — `deliveredAt` set → delivered, cancelled → cancelled, past `time` → late — so never
+  store a status field. Prep counts exclude cancelled orders but include delivered ones.
 - `GEMINI_API_KEY` is optional. Anything that calls Gemini must keep the deterministic
   parser as a fallback and must never throw into the UI.

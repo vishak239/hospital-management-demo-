@@ -8,7 +8,7 @@ import type {
   Therapy,
 } from "./types";
 
-export const DATA_VERSION = 4;
+export const DATA_VERSION = 5;
 
 const rooms: Room[] = [
   { id: "room-101", number: "101", name: "Vata Ward", kind: "ward", category: "general", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-ananya"], tariff: 2500 },
@@ -311,21 +311,21 @@ const bookings: Booking[] = [
 ];
 
 const diets: DietItem[] = [
-  { id: "diet-1", patientId: "pat-ananya", meal: "morning", label: "Amla juice", time: "07:30", status: "active" },
-  { id: "diet-2", patientId: "pat-ananya", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active" },
-  { id: "diet-3", patientId: "pat-ananya", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
-  { id: "diet-4", patientId: "pat-rahul", meal: "morning", label: "Ash gourd juice", time: "07:30", status: "active" },
-  { id: "diet-5", patientId: "pat-rahul", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active" },
-  { id: "diet-6", patientId: "pat-rahul", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active" },
-  { id: "diet-7", patientId: "pat-vikram", meal: "morning", label: "Ragi porridge", time: "07:30", status: "active" },
-  { id: "diet-8", patientId: "pat-vikram", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active" },
-  { id: "diet-9", patientId: "pat-vikram", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
-  { id: "diet-10", patientId: "pat-lakshmi", meal: "morning", label: "Herbal kadha", time: "07:30", status: "active" },
-  { id: "diet-11", patientId: "pat-lakshmi", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active" },
-  { id: "diet-12", patientId: "pat-lakshmi", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active" },
-  { id: "diet-13", patientId: "pat-joseph", meal: "morning", label: "Amla juice", time: "07:30", status: "active" },
-  { id: "diet-14", patientId: "pat-joseph", meal: "afternoon", label: "Palak curry with roti", time: "13:00", status: "active" },
-  { id: "diet-15", patientId: "pat-joseph", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
+  { id: "diet-1", patientId: "pat-ananya", meal: "morning", label: "Amla juice", time: "07:30", status: "active", caretaker: "Lakshmi Amma" },
+  { id: "diet-2", patientId: "pat-ananya", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active", caretaker: "Lakshmi Amma" },
+  { id: "diet-3", patientId: "pat-ananya", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active", caretaker: "Lakshmi Amma" },
+  { id: "diet-4", patientId: "pat-rahul", meal: "morning", label: "Ash gourd juice", time: "07:30", status: "active", caretaker: "Gowri Shankar" },
+  { id: "diet-5", patientId: "pat-rahul", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active", caretaker: "Gowri Shankar" },
+  { id: "diet-6", patientId: "pat-rahul", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active", caretaker: "Gowri Shankar" },
+  { id: "diet-7", patientId: "pat-vikram", meal: "morning", label: "Ragi porridge", time: "07:30", status: "active", caretaker: "Selvi Rani" },
+  { id: "diet-8", patientId: "pat-vikram", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active", caretaker: "Selvi Rani" },
+  { id: "diet-9", patientId: "pat-vikram", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active", caretaker: "Selvi Rani" },
+  { id: "diet-10", patientId: "pat-lakshmi", meal: "morning", label: "Herbal kadha", time: "07:30", status: "active", caretaker: "Kavitha M." },
+  { id: "diet-11", patientId: "pat-lakshmi", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active", caretaker: "Kavitha M." },
+  { id: "diet-12", patientId: "pat-lakshmi", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active", caretaker: "Kavitha M." },
+  { id: "diet-13", patientId: "pat-joseph", meal: "morning", label: "Amla juice", time: "07:30", status: "active", caretaker: "Gowri Shankar" },
+  { id: "diet-14", patientId: "pat-joseph", meal: "afternoon", label: "Palak curry with roti", time: "13:00", status: "active", caretaker: "Gowri Shankar" },
+  { id: "diet-15", patientId: "pat-joseph", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active", caretaker: "Gowri Shankar" },
 ];
 
 export const DOCTORS: Record<string, string> = {

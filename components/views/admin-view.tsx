@@ -9,8 +9,11 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { DeliveryBanner } from "@/components/kitchen/delivery-banner";
+import { useKitchenClock } from "@/components/kitchen/use-kitchen-clock";
 import { useDemoData } from "@/components/providers/demo-data-provider";
 import { Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/kit";
+import { kitchenRows, kitchenSummary } from "@/lib/kitchen";
 import { buildLookups } from "@/lib/lookups";
 import { slotLabel } from "@/lib/slots";
 import { inr, titleCase } from "@/lib/utils";
@@ -24,6 +27,11 @@ import {
 export function AdminView() {
   const { data, activeSlotId } = useDemoData();
   const lookups = useMemo(() => buildLookups(data), [data]);
+  const now = useKitchenClock();
+  const kitchen = useMemo(
+    () => kitchenSummary(kitchenRows(data, "all", now), now),
+    [data, now],
+  );
 
   const occupiedRooms = data.rooms.filter((room) => room.status === "occupied").length;
   const occupancy = Math.round((occupiedRooms / data.rooms.length) * 100);
@@ -54,6 +62,8 @@ export function AdminView() {
 
   return (
     <div className="space-y-6">
+      <DeliveryBanner summary={kitchen} />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Bed & room occupancy"

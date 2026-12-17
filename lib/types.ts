@@ -70,6 +70,8 @@ export interface DietItem {
   label: string;
   time: string;
   status: DietStatus;
+  caretaker: string;
+  deliveredAt?: string;
 }
 
 export interface Therapy {

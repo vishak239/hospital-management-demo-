@@ -2,7 +2,9 @@
 
 A demo hospital-management workspace for a naturopathy / Panchakarma hospital.
 Module 1 ships the app shell (typed dummy data, role switcher, live clock, therapy
-slot board). Module 2 adds a reusable AI voice & text command engine on top of it.
+slot board), Module 2 adds a reusable AI voice & text command engine, Modules 3–4 cover
+nurse intake, the doctor command workspace and the interactive room grid, and Module 5
+runs the kitchen: prep totals plus a caretaker delivery tracker.
 There is no database — everything lives in React Context and `localStorage`.
 
 ## Stack
@@ -80,6 +82,18 @@ and therapy slots (09:00 / 14:00 / 17:00).
 | Queue conversion | `admit_patient` matches a checked-in patient by name and admits them in place, keeping intake vitals and allergies instead of creating a duplicate |
 | Timed therapies | “add 10:30 AM Mud Bath” stores the exact `time` on the booking and lands in the 10:00–11:00 slot |
 
+## Module 5 scope — Live Kitchen Board
+
+| Area | Detail |
+| --- | --- |
+| Prep sheet | Every active diet order grouped into cooking counts ("3× Vegetable khichdi") at the 05:30 summary, with the times each dish is served |
+| Slot filter | All slots / Morning 07:30 / Afternoon 13:00 / Evening 18:30, defaulting to the window of the header time-slot selector |
+| Delivery tracker | One row per diet item — time, room, patient, dish, assigned caretaker and status (Pending / Delivered / Late / Cancelled) |
+| Mark delivered | One click stamps `deliveredAt` and flips the row to a green Delivered chip with its time; Undo clears it |
+| Late flag | Derived from the live clock: an undelivered tray whose slot has passed is shown as Late, never stored |
+| Cancelled | Doctor or voice cancellations stay in the tracker, struck through and marked "Not prepped", and are dropped from prep counts |
+| Notification banner | Shared with the Admin overview — red when trays are overdue, amber when due within 30 minutes, otherwise the next slot |
+
 ## Module 4 scope — Reception & Interactive Room Grid
 
 | Area | Detail |
@@ -111,18 +125,19 @@ components/shell/     app shell, sidebar, role switcher, live clock, slot select
 components/views/     one view per role, switched by role-dashboard.tsx
 components/ui/        small presentational kit (Card, Stat, Badge, EmptyState)
 components/reception/ room card + room action drawer
+components/kitchen/   delivery banner + kitchen clock hook
 lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch,
-                      clinical, occupancy, billing
+                      clinical, occupancy, billing, kitchen
 ```
 
 ## Data model
 
 `lib/types.ts` defines `Room` (with `category`, `tariff`, `capacity`), `Patient` (with `Vitals`,
 allergies, queue stage and `dischargePending`),
-`DietItem`, `Therapy`, `MenuItem`, `Booking` and the `DemoData` aggregate. `lib/seed.ts`
-builds the seed; `DATA_VERSION` (currently 3) invalidates stored demo data when the schema
-changes.
+`DietItem` (with `caretaker` and `deliveredAt`), `Therapy`, `MenuItem`, `Booking` and the
+`DemoData` aggregate. `lib/seed.ts` builds the seed; `DATA_VERSION` (currently 5)
+invalidates stored demo data when the schema changes.
 
 ## Next up
 
-Module 5 — Live kitchen diet board & therapy schedule.
+Module 6 — Therapy floor schedule & billing.

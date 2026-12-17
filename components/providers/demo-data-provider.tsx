@@ -48,6 +48,8 @@ interface DemoDataContextValue {
   assignPatientToRoom: (patientId: string, roomId: string) => { ok: boolean; error?: string };
   transferPatient: (patientId: string, roomId: string) => { ok: boolean; error?: string };
   requestDischarge: (patientId: string) => void;
+  markDietDelivered: (dietId: string) => void;
+  undoDietDelivery: (dietId: string) => void;
   cancelDischarge: (patientId: string) => void;
   completeDischarge: (patientId: string) => void;
   scheduleBooking: (input: BookingInput) => { ok: boolean; error?: string };
@@ -260,6 +262,25 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const markDietDelivered = useCallback((dietId: string) => {
+    const stamp = new Date().toISOString();
+    setData((current) => ({
+      ...current,
+      diets: current.diets.map((diet) =>
+        diet.id === dietId && diet.status === "active" ? { ...diet, deliveredAt: stamp } : diet,
+      ),
+    }));
+  }, []);
+
+  const undoDietDelivery = useCallback((dietId: string) => {
+    setData((current) => ({
+      ...current,
+      diets: current.diets.map((diet) =>
+        diet.id === dietId ? { ...diet, deliveredAt: undefined } : diet,
+      ),
+    }));
+  }, []);
+
   const cancelDischarge = useCallback((patientId: string) => {
     setData((current) => ({
       ...current,
@@ -372,6 +393,8 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       assignPatientToRoom,
       transferPatient,
       requestDischarge,
+      markDietDelivered,
+      undoDietDelivery,
       cancelDischarge,
       completeDischarge,
       scheduleBooking,
@@ -392,6 +415,8 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       assignPatientToRoom,
       transferPatient,
       requestDischarge,
+      markDietDelivered,
+      undoDietDelivery,
       cancelDischarge,
       completeDischarge,
       completeBooking,

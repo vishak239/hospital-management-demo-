@@ -1,4 +1,5 @@
 import { MEAL_WINDOW_SLOT, MEAL_WINDOW_TIME, type CommandAction } from "./commands";
+import { caretakerFor } from "./kitchen";
 import { slotForTimeLabel, TIME_SLOTS } from "./slots";
 import type { DemoData, DietItem, MealWindow, Patient, Room, Therapy } from "./types";
 
@@ -167,6 +168,7 @@ export function applyCommandActions(
             label: diet.label,
             time: MEAL_WINDOW_TIME[diet.meal],
             status: "active",
+            caretaker: caretakerFor(patientId),
           });
         }
 
@@ -222,6 +224,7 @@ export function applyCommandActions(
             label: action.label,
             time: MEAL_WINDOW_TIME[action.meal],
             status: "active",
+            caretaker: caretakerFor(patient.id),
           });
         }
         summaries.push(`Room ${room.number} ${action.meal} diet set to ${action.label}.`);
