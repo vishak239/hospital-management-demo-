@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand-50: #faf8f2;
+  --color-sand-100: #f4efe3;
+  --color-sand-200: #e8dfcd;
+  --color-sand-300: #d8cbaf;
+
+  --color-moss-50: #eef6f0;
+  --color-moss-100: #d7ebdb;
+  --color-moss-200: #aed6b6;
+  --color-moss-300: #7fbc8e;
+  --color-moss-400: #4f9e67;
+  --color-moss-500: #2f8251;
+  --color-moss-600: #226840;
+  --color-moss-700: #1b5334;
+  --color-moss-800: #163f28;
+  --color-moss-900: #102b1c;
+
+  --color-clay-100: #fbeadf;
+  --color-clay-400: #e08a5a;
+  --color-clay-500: #d06f3a;
+  --color-clay-600: #b4562a;
+
+  --color-ink: #14211b;
+  --color-ink-soft: #3f534a;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --shadow-panel: 0 1px 2px rgba(16, 43, 28, 0.06), 0 12px 28px -18px rgba(16, 43, 28, 0.35);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-moss-200);
+    color: var(--color-moss-900);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
