@@ -22,6 +22,13 @@
   `sendToDoctor` flips `queueStage` to `with_doctor` and sets `focusPatientId`; the doctor
   view reads `focusPatientId` as its selection. `admit_patient` converts a matching
   checked-in patient in place — do not create a second record.
+- Room colour is derived, never stored: `roomDisplayStatus()` in `lib/occupancy.ts` maps
+  occupants → vacant / occupied / discharge_pending. `room.status` only tracks
+  available/occupied/maintenance for the older views.
+- After any patient↔room mutation, wrap the new data in `withSyncedRooms()` so `room.patientIds`
+  and `room.status` stay in step with `patient.roomId`.
+- Bills are computed on demand by `buildBill()` in `lib/billing.ts` (room tariff × days +
+  therapy prices + a flat diet charge). Nothing about money is persisted.
 - Vitals and allergy formatting live in `lib/clinical.ts`; use those helpers instead of
   re-deriving "Day 3 of 7" or "BP x → y" strings in views.
 - `GEMINI_API_KEY` is optional. Anything that calls Gemini must keep the deterministic

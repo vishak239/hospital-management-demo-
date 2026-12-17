@@ -36,7 +36,7 @@ deterministic parser and the confirmation card labels the source `Local parser`.
 
 | Area | Detail |
 | --- | --- |
-| Demo data | 10 numbered rooms (ward, therapy, consultation), 8 patients (6 admitted, 2 checked in), 7 sattvic menu items, 7 therapies, 9 bookings, 15 diet items |
+| Demo data | 13 rooms — 9 ward beds across General Ward / Semi-Private / AC Cottage, 3 therapy suites, 1 consultation room — 8 patients (6 admitted, 2 checked in), 7 sattvic menu items, 7 therapies, 9 bookings, 15 diet items |
 | State | `DemoDataProvider` (React Context) mirrors to `localStorage` and rehydrates on load |
 | Reset | "Reset demo data" in the sidebar / mobile header wipes storage and restores the seed |
 | Roles | 7-tab switcher: Admin, Nurse, Doctor, Therapist, Reception, Kitchen, Patient |
@@ -80,6 +80,19 @@ and therapy slots (09:00 / 14:00 / 17:00).
 | Queue conversion | `admit_patient` matches a checked-in patient by name and admits them in place, keeping intake vitals and allergies instead of creating a duplicate |
 | Timed therapies | “add 10:30 AM Mud Bath” stores the exact `time` on the booking and lands in the 10:00–11:00 slot |
 
+## Module 4 scope — Reception & Interactive Room Grid
+
+| Area | Detail |
+| --- | --- |
+| Occupancy bar | Live Total beds / Occupied / Vacant / Expected discharges, recomputed from patient state on every action |
+| Colour-coded grid | Green vacant, coral occupied, amber discharge pending — grouped by General Ward, Semi-Private and AC Cottage with per-bed tariffs |
+| Occupied cards | Room number, patient, condition, `Day 2 of 5`, plus a one-line summary of today's diet and therapy orders |
+| Vacant drawer | Assign a patient from the pre-consultation queue, or admit a new one inline (same dispatcher as the command bar) |
+| Occupied drawer | Transfer the patient to any room with a free bed, initiate discharge, or check out immediately |
+| Discharge pending | Room turns amber, the bill is prepared (room × days + therapies + diet), and reception can jump to billing or undo |
+| Billing & follow-up | Sub-tab listing pending patients with line-item bills, settle & complete discharge, or undo |
+| Capacity guards | Transfers and assignments refuse full rooms and non-ward rooms |
+
 ### Fallback parser
 
 `lib/command-parser.ts` is deterministic and dependency-free. It runs on the server when
@@ -97,16 +110,19 @@ components/providers/ demo-data-provider.tsx — context + localStorage
 components/shell/     app shell, sidebar, role switcher, live clock, slot selector
 components/views/     one view per role, switched by role-dashboard.tsx
 components/ui/        small presentational kit (Card, Stat, Badge, EmptyState)
-lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch, clinical
+components/reception/ room card + room action drawer
+lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch,
+                      clinical, occupancy, billing
 ```
 
 ## Data model
 
-`lib/types.ts` defines `Room`, `Patient` (with `Vitals`, allergies and queue stage),
+`lib/types.ts` defines `Room` (with `category`, `tariff`, `capacity`), `Patient` (with `Vitals`,
+allergies, queue stage and `dischargePending`),
 `DietItem`, `Therapy`, `MenuItem`, `Booking` and the `DemoData` aggregate. `lib/seed.ts`
 builds the seed; `DATA_VERSION` (currently 3) invalidates stored demo data when the schema
 changes.
 
 ## Next up
 
-Module 4 — Reception & interactive room grid.
+Module 5 — Live kitchen diet board & therapy schedule.

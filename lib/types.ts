@@ -11,6 +11,8 @@ export type RoomKind = "consultation" | "therapy" | "ward";
 
 export type RoomStatus = "available" | "occupied" | "maintenance";
 
+export type RoomCategory = "general" | "semi_private" | "cottage";
+
 export interface Room {
   id: string;
   number: string;
@@ -20,6 +22,8 @@ export interface Room {
   capacity: number;
   status: RoomStatus;
   patientIds: string[];
+  category?: RoomCategory;
+  tariff: number;
 }
 
 export type PatientStatus = "pre_consult" | "inpatient" | "outpatient" | "discharged";
@@ -51,6 +55,8 @@ export interface Patient {
   currentVitals: Vitals;
   queueStage?: QueueStage;
   checkedInAt?: string;
+  dischargePending?: boolean;
+  dischargeRequestedAt?: string;
 }
 
 export type MealWindow = "morning" | "afternoon" | "evening";

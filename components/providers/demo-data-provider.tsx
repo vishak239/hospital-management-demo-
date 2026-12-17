@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { CommandAction } from "@/lib/commands";
 import { applyCommandActions } from "@/lib/dispatch";
+import { withSyncedRooms } from "@/lib/occupancy";
 import { createSeedData } from "@/lib/seed";
 import { slotForHour } from "@/lib/slots";
 import {
@@ -44,6 +45,11 @@ interface DemoDataContextValue {
   setFocusPatientId: (patientId: string | null) => void;
   checkInPatient: (input: CheckInInput) => { ok: boolean; error?: string; patientId?: string };
   sendToDoctor: (patientId: string) => void;
+  assignPatientToRoom: (patientId: string, roomId: string) => { ok: boolean; error?: string };
+  transferPatient: (patientId: string, roomId: string) => { ok: boolean; error?: string };
+  requestDischarge: (patientId: string) => void;
+  cancelDischarge: (patientId: string) => void;
+  completeDischarge: (patientId: string) => void;
   scheduleBooking: (input: BookingInput) => { ok: boolean; error?: string };
   completeBooking: (bookingId: string) => void;
   dispatchCommand: (
@@ -180,6 +186,118 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     [setRole],
   );
 
+  const movePatientToRoom = useCallback(
+    (patientId: string, roomId: string, mode: "assign" | "transfer") => {
+      const room = data.rooms.find((candidate) => candidate.id === roomId);
+      if (!room) return { ok: false, error: "Room not found." };
+      if (room.kind !== "ward") {
+        return { ok: false, error: "Therapy and consultation rooms are not beds." };
+      }
+
+      const patient = data.patients.find((candidate) => candidate.id === patientId);
+      if (!patient) return { ok: false, error: "Patient not found." };
+      if (patient.roomId === roomId) {
+        return { ok: false, error: `${patient.name} is already in Room ${room.number}.` };
+      }
+
+      const occupants = data.patients.filter(
+        (candidate) => candidate.roomId === roomId && candidate.status === "inpatient",
+      );
+      if (occupants.length >= room.capacity) {
+        return { ok: false, error: `Room ${room.number} is full (${room.capacity} beds).` };
+      }
+
+      const today = new Date().toISOString().slice(0, 10);
+
+      setData((current) =>
+        withSyncedRooms({
+          ...current,
+          patients: current.patients.map((candidate) =>
+            candidate.id === patientId
+              ? {
+                  ...candidate,
+                  roomId,
+                  status: "inpatient",
+                  admittedOn: mode === "assign" ? today : candidate.admittedOn,
+                  plannedDays: candidate.plannedDays ?? 5,
+                  queueStage: undefined,
+                  checkedInAt: undefined,
+                  dischargePending: false,
+                  dischargeRequestedAt: undefined,
+                }
+              : candidate,
+          ),
+        }),
+      );
+
+      return { ok: true };
+    },
+    [data],
+  );
+
+  const assignPatientToRoom = useCallback(
+    (patientId: string, roomId: string) => movePatientToRoom(patientId, roomId, "assign"),
+    [movePatientToRoom],
+  );
+
+  const transferPatient = useCallback(
+    (patientId: string, roomId: string) => movePatientToRoom(patientId, roomId, "transfer"),
+    [movePatientToRoom],
+  );
+
+  const requestDischarge = useCallback((patientId: string) => {
+    setData((current) => ({
+      ...current,
+      patients: current.patients.map((patient) =>
+        patient.id === patientId
+          ? {
+              ...patient,
+              dischargePending: true,
+              dischargeRequestedAt: new Date().toISOString(),
+            }
+          : patient,
+      ),
+    }));
+  }, []);
+
+  const cancelDischarge = useCallback((patientId: string) => {
+    setData((current) => ({
+      ...current,
+      patients: current.patients.map((patient) =>
+        patient.id === patientId
+          ? { ...patient, dischargePending: false, dischargeRequestedAt: undefined }
+          : patient,
+      ),
+    }));
+  }, []);
+
+  const completeDischarge = useCallback((patientId: string) => {
+    setData((current) =>
+      withSyncedRooms({
+        ...current,
+        patients: current.patients.map((patient) =>
+          patient.id === patientId
+            ? {
+                ...patient,
+                status: "discharged" as const,
+                roomId: null,
+                dischargePending: false,
+                dischargeRequestedAt: undefined,
+              }
+            : patient,
+        ),
+        diets: current.diets.map((diet) =>
+          diet.patientId === patientId ? { ...diet, status: "cancelled" as const } : diet,
+        ),
+        bookings: current.bookings.map((booking) =>
+          booking.patientId === patientId && booking.status === "scheduled"
+            ? { ...booking, status: "cancelled" as const }
+            : booking,
+        ),
+      }),
+    );
+  }, []);
+
   const scheduleBooking = useCallback(
     (input: BookingInput) => {
       const clash = data.bookings.find(
@@ -251,6 +369,11 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       setFocusPatientId,
       checkInPatient,
       sendToDoctor,
+      assignPatientToRoom,
+      transferPatient,
+      requestDischarge,
+      cancelDischarge,
+      completeDischarge,
       scheduleBooking,
       completeBooking,
       dispatchCommand,
@@ -266,6 +389,11 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       scheduleBooking,
       checkInPatient,
       sendToDoctor,
+      assignPatientToRoom,
+      transferPatient,
+      requestDischarge,
+      cancelDischarge,
+      completeDischarge,
       completeBooking,
       dispatchCommand,
       resetDemoData,

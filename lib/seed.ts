@@ -8,19 +8,22 @@ import type {
   Therapy,
 } from "./types";
 
-export const DATA_VERSION = 3;
+export const DATA_VERSION = 4;
 
 const rooms: Room[] = [
-  { id: "room-101", number: "101", name: "Vata Suite", kind: "ward", floor: 1, capacity: 2, status: "occupied", patientIds: ["pat-ananya"] },
-  { id: "room-102", number: "102", name: "Pitta Suite", kind: "ward", floor: 1, capacity: 2, status: "occupied", patientIds: ["pat-rahul"] },
-  { id: "room-103", number: "103", name: "Kapha Suite", kind: "ward", floor: 1, capacity: 2, status: "available", patientIds: [] },
-  { id: "room-104", number: "104", name: "Tulsi Ward", kind: "ward", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-vikram", "pat-lakshmi"] },
-  { id: "room-105", number: "105", name: "Ashwagandha Ward", kind: "ward", floor: 1, capacity: 4, status: "available", patientIds: [] },
-  { id: "room-106", number: "106", name: "Brahmi Ward", kind: "ward", floor: 2, capacity: 4, status: "occupied", patientIds: ["pat-joseph"] },
-  { id: "room-201", number: "201", name: "Abhyanga Therapy Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [] },
-  { id: "room-202", number: "202", name: "Shirodhara Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [] },
-  { id: "room-203", number: "203", name: "Steam Room", kind: "therapy", floor: 2, capacity: 2, status: "available", patientIds: [] },
-  { id: "room-301", number: "301", name: "Tulsi Consultation", kind: "consultation", floor: 3, capacity: 1, status: "available", patientIds: [] },
+  { id: "room-101", number: "101", name: "Vata Ward", kind: "ward", category: "general", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-ananya"], tariff: 2500 },
+  { id: "room-102", number: "102", name: "Pitta Ward", kind: "ward", category: "general", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-rahul"], tariff: 2500 },
+  { id: "room-103", number: "103", name: "Kapha Ward", kind: "ward", category: "general", floor: 1, capacity: 4, status: "available", patientIds: [], tariff: 2500 },
+  { id: "room-104", number: "104", name: "Tulsi Semi-Private", kind: "ward", category: "semi_private", floor: 2, capacity: 2, status: "occupied", patientIds: ["pat-vikram", "pat-lakshmi"], tariff: 4500 },
+  { id: "room-105", number: "105", name: "Ashwagandha Semi-Private", kind: "ward", category: "semi_private", floor: 2, capacity: 2, status: "available", patientIds: [], tariff: 4500 },
+  { id: "room-106", number: "106", name: "Brahmi Semi-Private", kind: "ward", category: "semi_private", floor: 2, capacity: 2, status: "occupied", patientIds: ["pat-joseph"], tariff: 4500 },
+  { id: "room-107", number: "107", name: "Amalaki Cottage", kind: "ward", category: "cottage", floor: 3, capacity: 1, status: "available", patientIds: [], tariff: 7500 },
+  { id: "room-108", number: "108", name: "Haritaki Cottage", kind: "ward", category: "cottage", floor: 3, capacity: 1, status: "available", patientIds: [], tariff: 7500 },
+  { id: "room-109", number: "109", name: "Vibhitaki Cottage", kind: "ward", category: "cottage", floor: 3, capacity: 1, status: "available", patientIds: [], tariff: 7500 },
+  { id: "room-201", number: "201", name: "Abhyanga Therapy Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [], tariff: 0 },
+  { id: "room-202", number: "202", name: "Shirodhara Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [], tariff: 0 },
+  { id: "room-203", number: "203", name: "Steam Room", kind: "therapy", floor: 2, capacity: 2, status: "available", patientIds: [], tariff: 0 },
+  { id: "room-301", number: "301", name: "Tulsi Consultation", kind: "consultation", floor: 3, capacity: 1, status: "available", patientIds: [], tariff: 0 },
 ];
 
 const patients: Patient[] = [
@@ -119,7 +122,7 @@ const patients: Patient[] = [
     roomId: "room-106",
     status: "inpatient",
     admittedOn: "2026-12-16",
-    plannedDays: 6,
+    plannedDays: 2,
     therapyIds: ["th-pizhichil", "th-steam-bath"],
     allergies: "Sulfa drugs",
     admissionVitals: { bp: "126/82", sugar: 98, weight: 74, recordedAt: "2026-12-16" },
