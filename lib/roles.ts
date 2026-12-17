@@ -1,5 +1,6 @@
 import {
   ChefHat,
+  ClipboardList,
   ConciergeBell,
   LayoutDashboard,
   Sparkles,
@@ -24,6 +25,13 @@ export const ROLES: RoleConfig[] = [
     blurb: "Occupancy, revenue & hospital pulse",
     headline: "Hospital overview",
     icon: LayoutDashboard,
+  },
+  {
+    id: "nurse",
+    label: "Nurse",
+    blurb: "Intake, diets & handover",
+    headline: "Nurse intake",
+    icon: ClipboardList,
   },
   {
     id: "doctor",

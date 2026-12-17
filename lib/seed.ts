@@ -1,18 +1,26 @@
-import type { Booking, DemoData, MenuItem, Patient, Room, Therapy } from "./types";
+import type {
+  Booking,
+  DemoData,
+  DietItem,
+  MenuItem,
+  Patient,
+  Room,
+  Therapy,
+} from "./types";
 
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 
 const rooms: Room[] = [
-  { id: "room-tulsi", name: "Tulsi Consultation", kind: "consultation", floor: 1, capacity: 1, status: "available", patientIds: [] },
-  { id: "room-ashwagandha", name: "Ashwagandha Consultation", kind: "consultation", floor: 1, capacity: 1, status: "occupied", patientIds: ["pat-fathima"] },
-  { id: "room-abhyanga", name: "Abhyanga Suite", kind: "therapy", floor: 2, capacity: 1, status: "occupied", patientIds: ["pat-ananya"] },
-  { id: "room-shirodhara", name: "Shirodhara Suite", kind: "therapy", floor: 2, capacity: 1, status: "occupied", patientIds: ["pat-rahul"] },
-  { id: "room-pizhichil", name: "Pizhichil Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [] },
-  { id: "room-njavarakizhi", name: "Njavarakizhi Room", kind: "therapy", floor: 2, capacity: 1, status: "maintenance", patientIds: [] },
-  { id: "room-panchakarma", name: "Panchakarma Prep Room", kind: "therapy", floor: 2, capacity: 2, status: "available", patientIds: [] },
-  { id: "room-vata-ward", name: "Vata Ward", kind: "ward", floor: 3, capacity: 4, status: "occupied", patientIds: ["pat-vikram", "pat-lakshmi"] },
-  { id: "room-pitta-ward", name: "Pitta Ward", kind: "ward", floor: 3, capacity: 4, status: "occupied", patientIds: ["pat-joseph"] },
-  { id: "room-kapha-ward", name: "Kapha Ward", kind: "ward", floor: 3, capacity: 4, status: "available", patientIds: [] },
+  { id: "room-101", number: "101", name: "Vata Suite", kind: "ward", floor: 1, capacity: 2, status: "occupied", patientIds: ["pat-ananya"] },
+  { id: "room-102", number: "102", name: "Pitta Suite", kind: "ward", floor: 1, capacity: 2, status: "occupied", patientIds: ["pat-rahul"] },
+  { id: "room-103", number: "103", name: "Kapha Suite", kind: "ward", floor: 1, capacity: 2, status: "available", patientIds: [] },
+  { id: "room-104", number: "104", name: "Tulsi Ward", kind: "ward", floor: 1, capacity: 4, status: "occupied", patientIds: ["pat-vikram", "pat-lakshmi"] },
+  { id: "room-105", number: "105", name: "Ashwagandha Ward", kind: "ward", floor: 1, capacity: 4, status: "available", patientIds: [] },
+  { id: "room-106", number: "106", name: "Brahmi Ward", kind: "ward", floor: 2, capacity: 4, status: "occupied", patientIds: ["pat-joseph"] },
+  { id: "room-201", number: "201", name: "Abhyanga Therapy Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [] },
+  { id: "room-202", number: "202", name: "Shirodhara Suite", kind: "therapy", floor: 2, capacity: 1, status: "available", patientIds: [] },
+  { id: "room-203", number: "203", name: "Steam Room", kind: "therapy", floor: 2, capacity: 2, status: "available", patientIds: [] },
+  { id: "room-301", number: "301", name: "Tulsi Consultation", kind: "consultation", floor: 3, capacity: 1, status: "available", patientIds: [] },
 ];
 
 const patients: Patient[] = [
@@ -24,9 +32,10 @@ const patients: Patient[] = [
     phone: "+91 98450 11223",
     primaryConcern: "PCOS & hormonal imbalance",
     doctorId: "doc-meera",
-    roomId: "room-abhyanga",
+    roomId: "room-101",
     status: "inpatient",
     admittedOn: "2026-12-15",
+    plannedDays: 7,
     therapyIds: ["th-abhyanga", "th-shirodhara"],
   },
   {
@@ -37,10 +46,11 @@ const patients: Patient[] = [
     phone: "+91 99001 44556",
     primaryConcern: "Chronic lower-back pain",
     doctorId: "doc-arjun",
-    roomId: "room-shirodhara",
+    roomId: "room-102",
     status: "inpatient",
     admittedOn: "2026-12-16",
-    therapyIds: ["th-kati-basti", "th-abhyanga"],
+    plannedDays: 5,
+    therapyIds: ["th-kati-basti", "th-steam-bath"],
   },
   {
     id: "pat-fathima",
@@ -50,7 +60,7 @@ const patients: Patient[] = [
     phone: "+91 90080 77889",
     primaryConcern: "Migraine & sleep disturbance",
     doctorId: "doc-meera",
-    roomId: "room-ashwagandha",
+    roomId: null,
     status: "outpatient",
     admittedOn: "2026-12-17",
     therapyIds: ["th-shirodhara"],
@@ -63,9 +73,10 @@ const patients: Patient[] = [
     phone: "+91 98860 33445",
     primaryConcern: "Type 2 diabetes & metabolic reset",
     doctorId: "doc-arjun",
-    roomId: "room-vata-ward",
+    roomId: "room-104",
     status: "inpatient",
     admittedOn: "2026-12-12",
+    plannedDays: 10,
     therapyIds: ["th-pizhichil", "th-njavarakizhi"],
   },
   {
@@ -76,9 +87,10 @@ const patients: Patient[] = [
     phone: "+91 94480 66778",
     primaryConcern: "Osteoarthritis (knees)",
     doctorId: "doc-meera",
-    roomId: "room-vata-ward",
+    roomId: "room-104",
     status: "inpatient",
     admittedOn: "2026-12-14",
+    plannedDays: 8,
     therapyIds: ["th-njavarakizhi", "th-kati-basti"],
   },
   {
@@ -89,10 +101,11 @@ const patients: Patient[] = [
     phone: "+91 97400 22110",
     primaryConcern: "Psoriasis & gut detox",
     doctorId: "doc-arjun",
-    roomId: "room-pitta-ward",
+    roomId: "room-106",
     status: "inpatient",
     admittedOn: "2026-12-16",
-    therapyIds: ["th-pizhichil"],
+    plannedDays: 6,
+    therapyIds: ["th-pizhichil", "th-steam-bath"],
   },
 ];
 
@@ -141,6 +154,15 @@ const therapies: Therapy[] = [
     price: 1500,
     roomKind: "therapy",
     description: "Retained warm oil pooled over the lumbar spine for disc and sciatic pain.",
+  },
+  {
+    id: "th-steam-bath",
+    name: "Steam Bath",
+    sanskritName: "बाष्प स्वेद",
+    durationMin: 30,
+    price: 900,
+    roomKind: "therapy",
+    description: "Herbal bashpa sweda in the steam room to open channels before deeper work.",
   },
 ];
 
@@ -211,13 +233,33 @@ const menuItems: MenuItem[] = [
 ];
 
 const bookings: Booking[] = [
-  { id: "bk-1", patientId: "pat-ananya", therapyId: "th-abhyanga", roomId: "room-abhyanga", slotId: "slot-09", therapist: "Sreedevi K.", status: "completed" },
-  { id: "bk-2", patientId: "pat-rahul", therapyId: "th-kati-basti", roomId: "room-shirodhara", slotId: "slot-10", therapist: "Nithin R.", status: "completed" },
-  { id: "bk-3", patientId: "pat-vikram", therapyId: "th-pizhichil", roomId: "room-pizhichil", slotId: "slot-11", therapist: "Anoop M.", status: "scheduled" },
-  { id: "bk-4", patientId: "pat-lakshmi", therapyId: "th-njavarakizhi", roomId: "room-panchakarma", slotId: "slot-11", therapist: "Sreedevi K.", status: "scheduled" },
-  { id: "bk-5", patientId: "pat-joseph", therapyId: "th-pizhichil", roomId: "room-pizhichil", slotId: "slot-14", therapist: "Anoop M.", status: "scheduled" },
-  { id: "bk-6", patientId: "pat-fathima", therapyId: "th-shirodhara", roomId: "room-shirodhara", slotId: "slot-16", therapist: "Nithin R.", status: "scheduled" },
-  { id: "bk-7", patientId: "pat-ananya", therapyId: "th-shirodhara", roomId: "room-shirodhara", slotId: "slot-17", therapist: "Nithin R.", status: "scheduled" },
+  { id: "bk-1", patientId: "pat-ananya", therapyId: "th-abhyanga", roomId: "room-201", slotId: "slot-09", therapist: "Sreedevi K.", status: "completed" },
+  { id: "bk-2", patientId: "pat-rahul", therapyId: "th-kati-basti", roomId: "room-202", slotId: "slot-10", therapist: "Nithin R.", status: "completed" },
+  { id: "bk-3", patientId: "pat-vikram", therapyId: "th-pizhichil", roomId: "room-201", slotId: "slot-11", therapist: "Anoop M.", status: "scheduled" },
+  { id: "bk-4", patientId: "pat-lakshmi", therapyId: "th-njavarakizhi", roomId: "room-202", slotId: "slot-11", therapist: "Sreedevi K.", status: "scheduled" },
+  { id: "bk-5", patientId: "pat-joseph", therapyId: "th-pizhichil", roomId: "room-201", slotId: "slot-14", therapist: "Anoop M.", status: "scheduled" },
+  { id: "bk-6", patientId: "pat-fathima", therapyId: "th-shirodhara", roomId: "room-202", slotId: "slot-16", therapist: "Nithin R.", status: "scheduled" },
+  { id: "bk-7", patientId: "pat-ananya", therapyId: "th-shirodhara", roomId: "room-202", slotId: "slot-17", therapist: "Nithin R.", status: "scheduled" },
+  { id: "bk-8", patientId: "pat-rahul", therapyId: "th-steam-bath", roomId: "room-203", slotId: "slot-17", therapist: "Anoop M.", status: "scheduled" },
+  { id: "bk-9", patientId: "pat-joseph", therapyId: "th-steam-bath", roomId: "room-203", slotId: "slot-16", therapist: "Anoop M.", status: "scheduled" },
+];
+
+const diets: DietItem[] = [
+  { id: "diet-1", patientId: "pat-ananya", meal: "morning", label: "Amla juice", time: "07:30", status: "active" },
+  { id: "diet-2", patientId: "pat-ananya", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active" },
+  { id: "diet-3", patientId: "pat-ananya", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
+  { id: "diet-4", patientId: "pat-rahul", meal: "morning", label: "Ash gourd juice", time: "07:30", status: "active" },
+  { id: "diet-5", patientId: "pat-rahul", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active" },
+  { id: "diet-6", patientId: "pat-rahul", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active" },
+  { id: "diet-7", patientId: "pat-vikram", meal: "morning", label: "Ragi porridge", time: "07:30", status: "active" },
+  { id: "diet-8", patientId: "pat-vikram", meal: "afternoon", label: "Millet diet", time: "13:00", status: "active" },
+  { id: "diet-9", patientId: "pat-vikram", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
+  { id: "diet-10", patientId: "pat-lakshmi", meal: "morning", label: "Herbal kadha", time: "07:30", status: "active" },
+  { id: "diet-11", patientId: "pat-lakshmi", meal: "afternoon", label: "Moong dal kichadi", time: "13:00", status: "active" },
+  { id: "diet-12", patientId: "pat-lakshmi", meal: "evening", label: "Bottle gourd soup", time: "18:30", status: "active" },
+  { id: "diet-13", patientId: "pat-joseph", meal: "morning", label: "Amla juice", time: "07:30", status: "active" },
+  { id: "diet-14", patientId: "pat-joseph", meal: "afternoon", label: "Palak curry with roti", time: "13:00", status: "active" },
+  { id: "diet-15", patientId: "pat-joseph", meal: "evening", label: "Vegetable khichdi", time: "18:30", status: "active" },
 ];
 
 export const DOCTORS: Record<string, string> = {
@@ -233,5 +275,6 @@ export function createSeedData(): DemoData {
     therapies: therapies.map((therapy) => ({ ...therapy })),
     menuItems: menuItems.map((item) => ({ ...item, tags: [...item.tags] })),
     bookings: bookings.map((booking) => ({ ...booking })),
+    diets: diets.map((diet) => ({ ...diet })),
   };
 }

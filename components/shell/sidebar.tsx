@@ -38,8 +38,8 @@ export function Sidebar() {
           Reset demo data
         </button>
         <p className="px-1 text-[10px] leading-relaxed text-moss-300/70">
-          Module 1 · shell & dummy data. Bookings and role choice persist in
-          localStorage.
+          Module 2 · AI voice & text commands. Diets, therapies and admissions
+          persist in localStorage.
         </p>
       </div>
     </aside>

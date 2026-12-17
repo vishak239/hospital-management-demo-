@@ -116,7 +116,9 @@ export function AdminView() {
                                 <Icon className="size-3.5" />
                               </span>
                               <div className="leading-tight">
-                                <p className="text-sm font-medium text-ink">{room.name}</p>
+                                <p className="text-sm font-medium text-ink">
+                                  Room {room.number} · {room.name}
+                                </p>
                                 <p className="text-[11px] text-ink-soft/70">
                                   {ROOM_KIND_LABEL[room.kind]} · {room.capacity} bed
                                   {room.capacity > 1 ? "s" : ""}

@@ -1,5 +1,6 @@
 export type RoleId =
   | "admin"
+  | "nurse"
   | "doctor"
   | "therapist"
   | "reception"
@@ -12,6 +13,7 @@ export type RoomStatus = "available" | "occupied" | "maintenance";
 
 export interface Room {
   id: string;
+  number: string;
   name: string;
   kind: RoomKind;
   floor: number;
@@ -33,7 +35,21 @@ export interface Patient {
   roomId: string | null;
   status: PatientStatus;
   admittedOn: string;
+  plannedDays?: number;
   therapyIds: string[];
+}
+
+export type MealWindow = "morning" | "afternoon" | "evening";
+
+export type DietStatus = "active" | "cancelled";
+
+export interface DietItem {
+  id: string;
+  patientId: string;
+  meal: MealWindow;
+  label: string;
+  time: string;
+  status: DietStatus;
 }
 
 export interface Therapy {
@@ -76,5 +92,6 @@ export interface DemoData {
   therapies: Therapy[];
   menuItems: MenuItem[];
   bookings: Booking[];
+  diets: DietItem[];
   version: number;
 }

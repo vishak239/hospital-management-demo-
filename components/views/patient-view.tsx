@@ -20,6 +20,9 @@ export function PatientView() {
   const myBookings = data.bookings
     .filter((booking) => booking.patientId === patient?.id && booking.status !== "cancelled")
     .sort((a, b) => a.slotId.localeCompare(b.slotId));
+  const myDiets = patient
+    ? data.diets.filter((diet) => diet.patientId === patient.id)
+    : [];
   const myTherapies = patient
     ? patient.therapyIds
         .map((therapyId) => lookups.therapyById.get(therapyId))
@@ -97,7 +100,7 @@ export function PatientView() {
               <div>
                 <dt className="text-ink-soft/70">Room</dt>
                 <dd className="mt-0.5 font-medium text-ink">
-                  {room?.name ?? "Day-care"}
+                  {room ? `Room ${room.number} · ${room.name}` : "Day-care"}
                 </dd>
               </div>
               <div>
@@ -125,6 +128,39 @@ export function PatientView() {
                   </Badge>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-ink-soft/70">
+                Diet plan today
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {myDiets.length === 0 ? (
+                  <li className="text-[11px] text-ink-soft/60">No diet prescribed yet.</li>
+                ) : (
+                  myDiets.map((diet) => (
+                    <li
+                      key={diet.id}
+                      className={cn(
+                        "flex items-center justify-between gap-2 rounded-lg bg-sand-50 px-2.5 py-1.5 text-xs",
+                        diet.status === "cancelled" && "opacity-60",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "text-ink",
+                          diet.status === "cancelled" && "line-through",
+                        )}
+                      >
+                        {diet.label}
+                      </span>
+                      <span className="shrink-0 text-[10px] uppercase tracking-wide text-ink-soft/60">
+                        {diet.meal} · {diet.time}
+                      </span>
+                    </li>
+                  ))
+                )}
+              </ul>
             </div>
           </div>
         </Card>

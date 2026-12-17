@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ClipboardList, Stethoscope, Users } from "lucide-react";
+import { CommandBar } from "@/components/command-bar";
 import { useDemoData } from "@/components/providers/demo-data-provider";
 import { Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/kit";
 import { DOCTORS } from "@/lib/seed";
@@ -27,6 +28,8 @@ export function DoctorView() {
 
   return (
     <div className="space-y-6">
+      <CommandBar surface="Doctor Command" />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Patients under care"
@@ -76,6 +79,9 @@ export function DoctorView() {
           ) : (
             visiblePatients.map((patient) => {
               const room = patient.roomId ? lookups.roomById.get(patient.roomId) : null;
+              const activeDiets = data.diets.filter(
+                (diet) => diet.patientId === patient.id && diet.status === "active",
+              );
               return (
                 <article
                   key={patient.id}
@@ -97,7 +103,8 @@ export function DoctorView() {
                       </p>
                       <p className="mt-2 text-xs text-ink">{patient.primaryConcern}</p>
                       <p className="mt-1 text-[11px] text-ink-soft/75">
-                        {room ? room.name : "No room"} · admitted {formatDate(patient.admittedOn)}
+                        {room ? `Room ${room.number} · ${room.name}` : "No room"} · admitted{" "}
+                        {formatDate(patient.admittedOn)}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {patient.therapyIds.map((therapyId) => (
@@ -106,6 +113,14 @@ export function DoctorView() {
                           </Badge>
                         ))}
                       </div>
+                      {activeDiets.length > 0 ? (
+                        <p className="mt-2 text-[11px] leading-relaxed text-ink-soft/70">
+                          Diet:{" "}
+                          {activeDiets
+                            .map((diet) => `${diet.meal} — ${diet.label}`)
+                            .join(" · ")}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                 </article>

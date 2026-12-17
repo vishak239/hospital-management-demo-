@@ -15,3 +15,8 @@
   demo data is discarded.
 - Views are per-role components in `components/views/`, selected by `role-dashboard.tsx`.
 - Keep new UI on the shared kit in `components/ui/kit.tsx` and the palette in `app/globals.css`.
+- AI commands: UI → `/api/parse-command` → `lib/command-parser.ts` fallback → `lib/dispatch.ts`
+  (pure `applyCommandActions`) → `dispatchCommand` in the provider. Never mutate demo data
+  directly from a component; always go through the dispatcher so all tabs update together.
+- `GEMINI_API_KEY` is optional. Anything that calls Gemini must keep the deterministic
+  parser as a fallback and must never throw into the UI.

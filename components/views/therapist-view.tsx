@@ -77,7 +77,7 @@ export function TherapistView() {
                       {patient?.name ?? "Unknown patient"}
                     </p>
                     <p className="text-[11px] text-ink-soft/75">
-                      {therapy?.name} · {therapy?.durationMin} min · {room?.name} ·{" "}
+                      {therapy?.name} · {therapy?.durationMin} min · Room {room?.number ?? "—"} ·{" "}
                       {booking.therapist}
                     </p>
                   </div>

@@ -9,6 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { CommandAction } from "@/lib/commands";
+import { applyCommandActions } from "@/lib/dispatch";
 import { createSeedData } from "@/lib/seed";
 import { slotForHour } from "@/lib/slots";
 import {
@@ -30,12 +32,24 @@ interface DemoDataContextValue {
   setActiveSlotId: (slotId: string) => void;
   scheduleBooking: (input: BookingInput) => { ok: boolean; error?: string };
   completeBooking: (bookingId: string) => void;
+  dispatchCommand: (
+    actions: CommandAction[],
+    today: string,
+  ) => { summaries: string[]; errors: string[] };
   resetDemoData: () => void;
 }
 
 const DemoDataContext = createContext<DemoDataContextValue | null>(null);
 
-const ROLES: RoleId[] = ["admin", "doctor", "therapist", "reception", "kitchen", "patient"];
+const ROLES: RoleId[] = [
+  "admin",
+  "nurse",
+  "doctor",
+  "therapist",
+  "reception",
+  "kitchen",
+  "patient",
+];
 
 function isRole(value: string | null): value is RoleId {
   return value !== null && ROLES.includes(value as RoleId);
@@ -118,6 +132,17 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const dispatchCommand = useCallback(
+    (actions: CommandAction[], today: string) => {
+      const outcome = applyCommandActions(data, actions, today);
+      if (outcome.summaries.length > 0 || outcome.errors.length === 0) {
+        setData(outcome.data);
+      }
+      return { summaries: outcome.summaries, errors: outcome.errors };
+    },
+    [data],
+  );
+
   const resetDemoData = useCallback(() => {
     clearDemoData();
     setData(createSeedData());
@@ -135,6 +160,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       setActiveSlotId,
       scheduleBooking,
       completeBooking,
+      dispatchCommand,
       resetDemoData,
     }),
     [
@@ -145,6 +171,7 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       setRole,
       scheduleBooking,
       completeBooking,
+      dispatchCommand,
       resetDemoData,
     ],
   );

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertTriangle, CalendarPlus, CheckCircle2, DoorOpen, Users } from "lucide-react";
+import { CommandBar } from "@/components/command-bar";
 import { useDemoData } from "@/components/providers/demo-data-provider";
 import { Badge, Card, CardHeader, EmptyState, Stat } from "@/components/ui/kit";
 import { buildLookups } from "@/lib/lookups";
@@ -55,6 +56,8 @@ export function ReceptionView() {
 
   return (
     <div className="space-y-6">
+      <CommandBar surface="Reception & Rooms" />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat
           label="Rooms ready"
@@ -169,7 +172,9 @@ export function ReceptionView() {
               {data.rooms.map((room) => (
                 <div key={room.id} className="flex items-center justify-between px-5 py-3">
                   <div>
-                    <p className="text-sm font-medium text-ink">{room.name}</p>
+                    <p className="text-sm font-medium text-ink">
+                      Room {room.number} · {room.name}
+                    </p>
                     <p className="text-[11px] text-ink-soft/75">
                       Floor {room.floor} · {room.capacity} bed{room.capacity > 1 ? "s" : ""}
                     </p>
@@ -213,7 +218,7 @@ export function ReceptionView() {
                     <div className="flex items-center gap-2">
                       <Badge tone="sand">
                         {patient.roomId
-                          ? lookups.roomById.get(patient.roomId)?.name
+                          ? `Room ${lookups.roomById.get(patient.roomId)?.number ?? "—"}`
                           : "Unassigned"}
                       </Badge>
                       <PatientStatusBadge status={patient.status} />

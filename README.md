@@ -1,9 +1,9 @@
 # Sattva Naturopathy Hospital — Operations Console
 
 A demo hospital-management workspace for a naturopathy / Panchakarma hospital.
-Module 1 ships the app shell: typed dummy data, a role switcher, a live clock and a
-therapy time-slot board. There is no backend yet — everything lives in React Context
-and `localStorage`.
+Module 1 ships the app shell (typed dummy data, role switcher, live clock, therapy
+slot board). Module 2 adds a reusable AI voice & text command engine on top of it.
+There is no database — everything lives in React Context and `localStorage`.
 
 ## Stack
 
@@ -11,6 +11,8 @@ and `localStorage`.
 - TypeScript (strict)
 - Tailwind CSS v4
 - Lucide icons
+- Google Gemini (`gemini-2.5-flash`) via a server-side API route, with a deterministic
+  fallback parser
 
 ## Getting started
 
@@ -21,33 +23,76 @@ npm run build   # production build
 npm start
 ```
 
+Optional — enable the LLM parser:
+
+```bash
+echo 'GEMINI_API_KEY=your-key' > .env.local
+```
+
+Without the key the app still works end to end: `/api/parse-command` falls back to the
+deterministic parser and the confirmation card labels the source `Local parser`.
+
 ## Module 1 scope
 
 | Area | Detail |
 | --- | --- |
-| Demo data | 10 rooms (consultation, therapy, ward), 6 patients, 7 sattvic menu items, 5 therapies, 7 therapy bookings |
+| Demo data | 10 numbered rooms (ward, therapy, consultation), 6 patients, 7 sattvic menu items, 6 therapies, 9 bookings, 15 diet items |
 | State | `DemoDataProvider` (React Context) mirrors to `localStorage` and rehydrates on load |
 | Reset | "Reset demo data" in the sidebar / mobile header wipes storage and restores the seed |
-| Roles | 6-tab switcher: Admin, Doctor, Therapist, Reception, Kitchen, Patient |
+| Roles | 7-tab switcher: Admin, Nurse, Doctor, Therapist, Reception, Kitchen, Patient |
 | Time | Live clock in the header; 08:00–19:00 slot selector drives every schedule view |
+
+## Module 2 scope — AI voice & text command engine
+
+| Area | Detail |
+| --- | --- |
+| Command bar | `components/command-bar.tsx`, mounted on Nurse Intake, Doctor Command and Reception & Rooms |
+| Voice input | Web Speech API with an `en-IN` / `ta-IN` toggle, interim transcript preview and a pulsing mic |
+| Parsing | `POST /api/parse-command` → Gemini `gemini-2.5-flash`; falls back to `lib/command-parser.ts` |
+| Confirmation | AI card lists each parsed action, with `Confirm & Dispatch` and `Edit` (restores the typed command) |
+| Dispatch | `lib/dispatch.ts` mutates rooms, patients, diets and bookings in one pass, then persists |
+| Demo pills | Four one-click sample commands under the input |
+
+### Command grammar
+
+| Intent | Example |
+| --- | --- |
+| Admit | `Admit Arjun in Room 105 for 5 days for diabetes. Morning ash gourd juice, afternoon millet diet, evening steam bath` |
+| Cancel therapy | `Cancel evening steam bath for Room 102 today` |
+| Update diet | `Change Room 101 morning diet to Bottle Gourd juice` |
+| Discharge | `Discharge Room 101` |
+
+Actions the parser can emit: `admit_patient`, `update_diet`, `cancel_diet`,
+`schedule_therapy`, `cancel_therapy`, `discharge_patient`. Meal windows are
+`morning` / `afternoon` / `evening` and map to fixed diet times (07:30 / 13:00 / 18:30)
+and therapy slots (09:00 / 14:00 / 17:00).
+
+### Fallback parser
+
+`lib/command-parser.ts` is deterministic and dependency-free. It runs on the server when
+`GEMINI_API_KEY` is missing or the model call fails, and in the browser if the API route
+is unreachable. It understands English and a small set of Tamil intent keywords
+(`அனுமதி`, `ரத்து`, `மாற்று`, `வெளியேற்ற`, `காலை` / `மதியம்` / `மாலை`).
 
 ## Layout
 
 ```
-app/                  App Router entry (layout, page, global Tailwind theme)
+app/                  App Router entry + api/parse-command route
+components/command/   confirmation card, Web Speech hook
+components/command-bar.tsx  reusable AI command bar
 components/providers/ demo-data-provider.tsx — context + localStorage
 components/shell/     app shell, sidebar, role switcher, live clock, slot selector
 components/views/     one view per role, switched by role-dashboard.tsx
 components/ui/        small presentational kit (Card, Stat, Badge, EmptyState)
-lib/                  types, seed data, slots, lookups, storage helpers, utils
+lib/                  types, seed, slots, lookups, storage, commands, parser, dispatch
 ```
 
 ## Data model
 
-`lib/types.ts` defines `Room`, `Patient`, `Therapy`, `MenuItem`, `Booking` and the
-`DemoData` aggregate. `lib/seed.ts` builds the seed; bumping `DATA_VERSION` invalidates
-stored demo data.
+`lib/types.ts` defines `Room`, `Patient`, `DietItem`, `Therapy`, `MenuItem`, `Booking`
+and the `DemoData` aggregate. `lib/seed.ts` builds the seed; `DATA_VERSION` (currently 2)
+invalidates stored demo data when the schema changes.
 
 ## Next up
 
-Module 2 — AI voice & text command engine on top of this shell.
+Module 3 — Nurse Intake & Doctor Command workspace, built on the Module 2 command engine.

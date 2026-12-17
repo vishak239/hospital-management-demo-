@@ -4,8 +4,9 @@ import { useMemo } from "react";
 import { ChefHat, Coffee, Moon, Salad, Soup, UtensilsCrossed } from "lucide-react";
 import { useDemoData } from "@/components/providers/demo-data-provider";
 import { Badge, Card, CardHeader, Stat } from "@/components/ui/kit";
+import { MEAL_WINDOW_TIME } from "@/lib/commands";
 import { buildLookups } from "@/lib/lookups";
-import type { MealSlot } from "@/lib/types";
+import type { MealSlot, MealWindow } from "@/lib/types";
 import { titleCase } from "@/lib/utils";
 
 const MEALS: Array<{ id: MealSlot; label: string; icon: typeof Coffee }> = [
@@ -21,6 +22,8 @@ export function KitchenView() {
 
   const inpatients = data.patients.filter((patient) => patient.status === "inpatient");
   const totalCalories = data.menuItems.reduce((sum, item) => sum + item.calories, 0);
+  const activeDiets = data.diets.filter((diet) => diet.status === "active");
+  const dietWindows: MealWindow[] = ["morning", "afternoon", "evening"];
 
   return (
     <div className="space-y-6">
@@ -93,6 +96,48 @@ export function KitchenView() {
 
       <Card>
         <CardHeader
+          title="Prescribed diets"
+          subtitle="Time-slotted diet orders — updated live by the AI command bar"
+          icon={UtensilsCrossed}
+          action={<Badge tone="moss">{activeDiets.length} active</Badge>}
+        />
+        <div className="grid gap-4 p-5 sm:grid-cols-3">
+          {dietWindows.map((meal) => {
+            const items = activeDiets.filter((diet) => diet.meal === meal);
+            return (
+              <div key={meal}>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-moss-700">
+                  {meal} · {MEAL_WINDOW_TIME[meal]}
+                </p>
+                {items.length === 0 ? (
+                  <p className="text-[11px] text-ink-soft/60">Nothing prescribed.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {items.map((diet) => {
+                      const patient = lookups.patientById.get(diet.patientId);
+                      const room = patient?.roomId ? lookups.roomById.get(patient.roomId) : null;
+                      return (
+                        <li
+                          key={diet.id}
+                          className="rounded-lg bg-sand-50 px-2.5 py-1.5 text-xs text-ink"
+                        >
+                          <span className="font-medium">{diet.label}</span>
+                          <span className="mt-0.5 block text-[10px] text-ink-soft/70">
+                            Room {room?.number ?? "—"} · {patient?.name ?? "Unknown"}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader
           title="Diet roster"
           subtitle="Inpatients currently on the sattvic protocol"
           icon={ChefHat}
@@ -108,7 +153,9 @@ export function KitchenView() {
                 <p className="text-sm font-medium text-ink">{patient.name}</p>
                 <p className="text-[11px] text-ink-soft/75">
                   {patient.primaryConcern} ·{" "}
-                  {patient.roomId ? lookups.roomById.get(patient.roomId)?.name : "No room"}
+                  {patient.roomId
+                    ? `Room ${lookups.roomById.get(patient.roomId)?.number ?? "—"}`
+                    : "No room"}
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
